@@ -29,4 +29,4 @@ source: original
 - 音源：哔哩哔哩 JLRS-LeoFM《百万豪装录音棚大声听》
 - 动画创作署名：GPT6.1 Sol Ultra
 
-[原音源视频](https://www.bilibili.com/video/BV16te16nEmS) · [继续看视频作品](/works/#videos)
+[原音源视频](https://www.bilibili.com/video/BV16te16nEmS) · [B 站观看](https://www.bilibili.com/video/BV1nEpv64ExQ) · [继续看视频作品](/works/#videos)

@@ -15,7 +15,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const related = (await getCollection('posts', (item) => !item.data.draft && !item.data.private && item.data.source !== 'sina' && canonicalSection(item.data.section) === s.key && item.id !== p.id)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 const minutes = Math.max(1, Math.ceil((p.body || '').replace(/<[^>]+>/g, '').length / 400));
-const sectionLink = `${base}/${s.key}/${p.id === 'jian-zhouqi' ? '#videos' : ''}`;
+const sectionLink = `${base}/${s.key}/${['jian-zhouqi', 'moon-ink-mv', 'cijiumen-mv'].includes(p.id) ? '#videos' : ''}`;
 ---
 <Base title={p.data.title} description={p.data.summary} active={s.key} pageKind="article">
   <div class="reading-layout">
