@@ -16,6 +16,13 @@ const parent = section ? { name: section.name, href: `${base}/${section.key}/` }
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} · 雪豹 Uncia` : '雪豹 Uncia'}</title>
     {description && <meta name="description" content={description} />}
+    <meta property="og:type" content={pageKind === 'article' ? 'article' : 'website'} />
+    <meta property="og:site_name" content="雪豹 Uncia" />
+    <meta property="og:title" content={title ? `${title} · 雪豹 Uncia` : '雪豹 Uncia'} />
+    <meta property="og:description" content={description ?? '学 AI，想问题，做点东西。把想法慢慢变成作品。'} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href={`${base}/fonts/fonts.css?v=redesign-20261010`} />
     <link rel="stylesheet" href={`${base}/themes/scenes.css?v=redesign-20261010`} />
     <link rel="stylesheet" href={`${base}/themes/typography.css?v=redesign-20261010`} />
