@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { SECTIONS, canonicalSection } from '../sections';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const posts = (await getCollection('posts', (p) => !p.data.draft && !p.data.private && p.data.source !== 'sina'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const items = posts.map((p) => {
+  const section = SECTIONS.find((s) => s.key === canonicalSection(p.data.section));
+  return {
+    id: p.id,
+    title: p.data.title,
+    date: p.data.date.toISOString().slice(0, 10),
+    summary: p.data.summary,
+    kind: p.data.section === 'monthly' ? 'monthly' : 'article',
+    label: p.data.section === 'monthly' ? '月结' : section?.name ?? '文章',
+  };
+});
+---
+
+<Base title="博客" description="雪豹 Uncia 的文章与个人月结，按时间排在一起。" active="blog">
+  <header class="section-heading blog-heading">
+    <small>BLOG</small>
+    <h1>博客</h1>
+    <p>文章与个人月结，按时间排在一起。更早的文字，放在旧时光归档里。</p>
+  </header>
+
+  <div class="blog-toolbar">
+    <div class="blog-tabs" role="group" aria-label="筛选内容">
+      <button type="button" data-filter="all" aria-pressed="true">全部</button>
+      <button type="button" data-filter="article" aria-pressed="false">文章</button>
+      <button type="button" data-filter="monthly" aria-pressed="false">月结</button>
+    </div>
+    <a class="blog-archive" href={`${base}/old-days/`}>旧时光归档 →</a>
+  </div>
+
+  <ul class="article-list blog-list">
+    {items.map((item) => (
+      <li data-kind={item.kind}>
+        <time datetime={item.date}>{item.date}</time>
+        <div>
+          <a href={`${base}/p/${item.id}/`}><span class="blog-kind">{item.label}</span>{item.title}</a>
+          {item.summary && <p>{item.summary}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .blog-heading { margin-bottom: 28px; }
+  .blog-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; max-width: 880px; margin-bottom: 6px; }
+  .blog-tabs { display: flex; gap: 8px; }
+  .blog-tabs button { border: 1px solid var(--line); border-radius: 999px; background: var(--chip); color: var(--ink); padding: 8px 16px; font: 13px/1.4 var(--ui-font); cursor: pointer; }
+  .blog-tabs button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .blog-archive { font: 13px/1.6 var(--ui-font); color: var(--blue); }
+  .blog-kind { display: inline-block; margin-right: 10px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--mute); font: 11px/1.6 var(--mono); vertical-align: 3px; }
+  .blog-list li[hidden] { display: none; }
+</style>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll('[data-filter]'));
+  const rows = Array.from(document.querySelectorAll('.blog-list li'));
+  tabs.forEach((button) => button.addEventListener('click', () => {
+    const filter = button.dataset.filter;
+    tabs.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+    rows.forEach((row) => { row.hidden = filter !== 'all' && row.dataset.kind !== filter; });
+  }));
+</script>

@@ -68,11 +68,11 @@ const parent = section ? { name: section.name, href: `${base}/${section.key}/` }
         {SECTIONS.map((s) => (
           <li><a href={`${base}/${s.key}/`} aria-current={active === s.key ? 'page' : undefined}>{s.name}</a></li>
         ))}
-        <li><a href={`${base}/old-days/`}>旧时光</a></li>
+        <li><a href={`${base}/blog/`} aria-current={active === 'blog' ? 'page' : undefined}>博客</a></li>
         <li><a href={`${base}/contact/`} aria-current={active === 'contact' ? 'page' : undefined}>联系</a></li>
       </ul></nav>
       <div class="theme-switch" aria-label="页面主题"><button type="button" data-theme-choice="sky" aria-pressed="true">☁ 云端</button><button type="button" data-theme-choice="cosmos" aria-pressed="false">☯ 太极</button><button type="button" data-theme-choice="ink" aria-pressed="false"><svg class="theme-icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m13.5 2 4 4-8.7 8.7-4.6.6.6-4.6Z"/><path d="m11.5 4 4 4M3 17l3-.3"/></svg> 水墨</button></div>
-      <details class="mobile-navigation"><summary aria-label="打开网站导航">菜单</summary><nav aria-label="移动导航">{SECTIONS.map((s) => <a href={`${base}/${s.key}/`} aria-current={active === s.key ? 'page' : undefined}>{s.name}</a>)}<a href={`${base}/old-days/`}>旧时光</a><a href={`${base}/about/`}>关于</a><a href={`${base}/contact/`}>联系</a></nav></details>
+      <details class="mobile-navigation"><summary aria-label="打开网站导航">菜单</summary><nav aria-label="移动导航">{SECTIONS.map((s) => <a href={`${base}/${s.key}/`} aria-current={active === s.key ? 'page' : undefined}>{s.name}</a>)}<a href={`${base}/blog/`} aria-current={active === 'blog' ? 'page' : undefined}>博客</a><a href={`${base}/about/`}>关于</a><a href={`${base}/contact/`}>联系</a></nav></details>
     </header>
     <div class="wrap page-toolbar"><nav class="breadcrumbs" aria-label="页面位置"><a href={`${base}/`}>首页</a>{section && !isSection && <><span aria-hidden="true">/</span><a href={parent.href}>{parent.name}</a></>}<span aria-hidden="true">/</span><span aria-current="page">{title || '关于'}</span></nav><a class="parent-link" href={isSection ? `${base}/` : parent.href}>← {isSection ? '回首页' : `回${parent.name}`}</a></div>
     {showVerse && <aside class="wrap page-motto" data-theme-verse data-compact></aside>}

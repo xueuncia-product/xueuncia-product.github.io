@@ -111,7 +111,7 @@ function setPage(post) {
   $('[data-vault-crumb-divider]').hidden = !post;
   post ? $('[data-vault-directory]').removeAttribute('aria-current') : $('[data-vault-directory]').setAttribute('aria-current', 'page');
   $('.vault-home-parent').hidden = !!post; $('.page-toolbar .vault-back').hidden = !post;
-  document.title = post ? `${post.title} · 旧时光 · 雪豹 Uncia` : '旧时光 · 雪豹 Uncia';
+  document.title = post ? `${post.title} · 旧时光归档 · 雪豹 Uncia` : '旧时光归档 · 雪豹 Uncia';
   verse.classList.toggle('page-motto', !post);
   (post ? $('.vault-reader-verse') : $('.vault-verse-intro')).append(verse);
   scene.dataset.sceneKey = post ? `old-days/${post.file}` : 'old-days';
