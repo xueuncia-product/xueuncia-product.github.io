@@ -6,65 +6,243 @@ import { SECTIONS, canonicalSection } from '../sections';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const posts = (await getCollection('posts', (p) => !p.data.draft && !p.data.private && p.data.source !== 'sina'))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
 const items = posts.map((p) => {
-  const section = SECTIONS.find((s) => s.key === canonicalSection(p.data.section));
+  const secKey = canonicalSection(p.data.section);
+  const section = SECTIONS.find((s) => s.key === secKey);
+  const chars = (p.body || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length;
+  const minutes = Math.max(1, Math.ceil(chars / 400));
+  const isMonthly = p.data.section === 'monthly';
   return {
     id: p.id,
     title: p.data.title,
     date: p.data.date.toISOString().slice(0, 10),
-    summary: p.data.summary,
-    kind: p.data.section === 'monthly' ? 'monthly' : 'article',
-    label: p.data.section === 'monthly' ? '月结' : section?.name ?? '文章',
+    year: p.data.date.toISOString().slice(0, 4),
+    summary: p.data.summary || '',
+    group: isMonthly ? 'monthly' : secKey,
+    label: isMonthly ? '月结' : section?.name ?? '文章',
+    minutes,
   };
 });
+
+const countOf = (key: string) => (key === 'all' ? items.length : items.filter((i) => i.group === key).length);
+const filters = [
+  { key: 'all', label: '全部', count: countOf('all') },
+  { key: 'ai-learning', label: 'AI 学习', count: countOf('ai-learning') },
+  { key: 'methods', label: '方法论', count: countOf('methods') },
+  { key: 'philosophy', label: '哲学', count: countOf('philosophy') },
+  { key: 'monthly', label: '月结', count: countOf('monthly') },
+  { key: 'works', label: '手记', count: countOf('works') },
+].filter((f) => f.key === 'all' || f.count > 0);
 ---
 
 <Base title="博客" description="雪豹 Uncia 的文章与个人月结，按时间排在一起。" active="blog">
-  <header class="section-heading blog-heading">
-    <small>BLOG</small>
-    <h1>博客</h1>
-    <p>文章与个人月结，按时间排在一起。更早的文字，放在旧时光归档里。</p>
+  <header class="page-header">
+    <nav class="inline-crumb" aria-label="页面位置">
+      <a href={`${base}/`}>首页</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">博客</span>
+    </nav>
+    <div class="page-header-top">
+      <div>
+        <h1>博客</h1>
+        <p>文章与个人月结，按时间排在一起。更早的文字，放在旧时光归档里。</p>
+      </div>
+      <span class="page-header-stat" data-blog-count>共 {items.length} 篇公开文章</span>
+    </div>
   </header>
 
   <div class="blog-toolbar">
-    <div class="blog-tabs" role="group" aria-label="筛选内容">
-      <button type="button" data-filter="all" aria-pressed="true">全部</button>
-      <button type="button" data-filter="article" aria-pressed="false">文章</button>
-      <button type="button" data-filter="monthly" aria-pressed="false">月结</button>
+    <div class="blog-tabs" role="group" aria-label="按主题筛选">
+      {filters.map((f, idx) => (
+        <button type="button" data-filter={f.key} aria-pressed={idx === 0 ? 'true' : 'false'}>
+          {f.label} <span class="tab-count">{f.count}</span>
+        </button>
+      ))}
     </div>
-    <a class="blog-archive" href={`${base}/old-days/`}>旧时光归档 →</a>
+    <div class="blog-actions">
+      <label class="blog-search">
+        <span class="sr-only">搜索文章标题或摘要</span>
+        <input type="search" data-blog-search placeholder="搜索标题或关键词…" />
+      </label>
+      <a class="blog-archive-pill" href={`${base}/old-days/`}>旧时光归档 →</a>
+    </div>
   </div>
 
-  <ul class="article-list blog-list">
+  <ul class="editorial-list blog-list">
     {items.map((item) => (
-      <li data-kind={item.kind}>
-        <time datetime={item.date}>{item.date}</time>
-        <div>
-          <a href={`${base}/p/${item.id}/`}><span class="blog-kind">{item.label}</span>{item.title}</a>
-          {item.summary && <p>{item.summary}</p>}
-        </div>
+      <li data-group={item.group} data-search={`${item.title} ${item.summary} ${item.label}`.toLocaleLowerCase()}>
+        <a class="editorial-row" href={`${base}/p/${item.id}/`}>
+          <time class="editorial-date" datetime={item.date}>{item.date}</time>
+          <span class="editorial-badge">{item.label}</span>
+          <div class="editorial-main">
+            <span class="editorial-title">{item.title}</span>
+            {item.summary && <span class="editorial-summary">{item.summary}</span>}
+          </div>
+          <span class="editorial-right">
+            <span>{item.minutes} min</span>
+            <span class="editorial-arrow" aria-hidden="true">→</span>
+          </span>
+        </a>
       </li>
     ))}
   </ul>
+  <p class="empty-state" data-blog-empty hidden>没有找到匹配的文章，换个关键词或切回「全部」试试。</p>
 </Base>
 
 <style>
-  .blog-heading { margin-bottom: 28px; }
-  .blog-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; max-width: 880px; margin-bottom: 6px; }
-  .blog-tabs { display: flex; gap: 8px; }
-  .blog-tabs button { border: 1px solid var(--line); border-radius: 999px; background: var(--chip); color: var(--ink); padding: 8px 16px; font: 13px/1.4 var(--ui-font); cursor: pointer; }
-  .blog-tabs button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-  .blog-archive { font: 13px/1.6 var(--ui-font); color: var(--blue); }
-  .blog-kind { display: inline-block; margin-right: 10px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--mute); font: 11px/1.6 var(--mono); vertical-align: 3px; }
-  .blog-list li[hidden] { display: none; }
+  .blog-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    margin-bottom: 14px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .blog-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .blog-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--mute);
+    padding: 6px 14px;
+    font: 500 13px/1.4 var(--ui-font);
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .blog-tabs button:hover {
+    color: var(--ink);
+    border-color: var(--mute);
+  }
+
+  .blog-tabs button[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  :global(html.ink) .blog-tabs button[aria-pressed='true'] {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: var(--paper);
+  }
+
+  :global(html.cosmos) .blog-tabs button[aria-pressed='true'] {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: #0B101C;
+  }
+
+  .tab-count {
+    font: 500 11px/1 var(--mono);
+    opacity: 0.72;
+  }
+
+  .blog-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .blog-search input {
+    width: 220px;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font: 400 13px/1.5 var(--ui-font);
+  }
+
+  .blog-search input::placeholder {
+    color: var(--mute);
+  }
+
+  .blog-archive-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--blue);
+    font: 500 13px/1.4 var(--ui-font);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .blog-archive-pill:hover {
+    border-color: var(--blue);
+    background: var(--surface-hover);
+  }
+
+  .blog-list li[hidden] {
+    display: none;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .blog-actions {
+      width: 100%;
+    }
+    .blog-search {
+      flex: 1;
+    }
+    .blog-search input {
+      width: 100%;
+    }
+  }
 </style>
 
 <script>
-  const tabs = Array.from(document.querySelectorAll('[data-filter]'));
-  const rows = Array.from(document.querySelectorAll('.blog-list li'));
-  tabs.forEach((button) => button.addEventListener('click', () => {
-    const filter = button.dataset.filter;
-    tabs.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-    rows.forEach((row) => { row.hidden = filter !== 'all' && row.dataset.kind !== filter; });
-  }));
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const rows = Array.from(document.querySelectorAll<HTMLLIElement>('.blog-list li'));
+  const searchInput = document.querySelector<HTMLInputElement>('[data-blog-search]');
+  const countEl = document.querySelector<HTMLElement>('[data-blog-count]');
+  const emptyEl = document.querySelector<HTMLElement>('[data-blog-empty]');
+  let activeFilter = 'all';
+
+  function apply() {
+    const q = (searchInput?.value || '').trim().toLocaleLowerCase();
+    let visible = 0;
+    rows.forEach((row) => {
+      const matchGroup = activeFilter === 'all' || row.dataset.group === activeFilter;
+      const matchSearch = !q || (row.dataset.search || '').includes(q);
+      const show = matchGroup && matchSearch;
+      row.hidden = !show;
+      if (show) visible++;
+    });
+    if (countEl) countEl.textContent = `显示 ${visible} / ${rows.length} 篇`;
+    if (emptyEl) emptyEl.hidden = visible > 0;
+  }
+
+  tabs.forEach((button) =>
+    button.addEventListener('click', () => {
+      activeFilter = button.dataset.filter || 'all';
+      tabs.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      apply();
+    })
+  );
+  searchInput?.addEventListener('input', apply);
 </script>

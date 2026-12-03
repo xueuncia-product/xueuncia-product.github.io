@@ -10,12 +10,12 @@ let requests = new AbortController();
 const verse = $('[data-theme-verse]'), initialScrollRestoration = history.scrollRestoration;
 history.scrollRestoration = 'manual';
 let theme;
-try { theme = localStorage.getItem('theme'); } catch { /* Browser storage can be unavailable. */ }
+try { theme = localStorage.getItem('theme'); } catch {}
 const requestedTheme = new URLSearchParams(location.search).get('theme');
 const themes = ['sky', 'cosmos', 'ink'];
 if (themes.includes(requestedTheme)) theme = requestedTheme;
 if (!themes.includes(theme)) theme = 'sky';
-try { localStorage.setItem('theme', theme); } catch { /* The selected theme still works for this page. */ }
+try { localStorage.setItem('theme', theme); } catch {}
 
 function safeLink(value) {
   if (typeof value !== 'string' || /[\u0000-\u0020\u007f]/.test(value)) return false;
@@ -29,7 +29,6 @@ function safeImage(value) {
   try {
     const bytes = atob(match[2]);
     if (bytes.length < 12) return null;
-    // Some archived .jpg files contain GIF bytes; trust the raster signature, not the old extension.
     const type = bytes.startsWith('\xff\xd8\xff') ? 'jpeg'
       : bytes.startsWith('\x89PNG\r\n\x1a\n') ? 'png'
       : /^(?:GIF87a|GIF89a)/.test(bytes) ? 'gif'
@@ -63,7 +62,8 @@ function sanitizeArticle(html) {
       }, { once: true });
       element.setAttribute('src', imageSource);
       element.setAttribute('alt', node.getAttribute('alt') || '');
-      element.setAttribute('loading', 'lazy'); element.setAttribute('decoding', 'async');
+      element.setAttribute('loading', 'lazy');
+      element.setAttribute('decoding', 'async');
       element.addEventListener('error', () => element.replaceWith(missingImage(element.alt)), { once: true });
     }
     if (allowed.has(tag) && node.hasAttribute('title')) element.setAttribute('title', node.getAttribute('title'));
@@ -76,7 +76,8 @@ function sanitizeArticle(html) {
 }
 
 function paintTheme() {
-  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Shanghai' })), hour = now.getHours() + now.getMinutes() / 60;
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Shanghai' }));
+  const hour = now.getHours() + now.getMinutes() / 60;
   const dark = theme === 'cosmos' || (theme === 'sky' && (hour < 5.5 || hour >= 19.5));
   document.body.classList.toggle('night', dark);
   document.body.classList.toggle('cosmos', theme === 'cosmos');
@@ -88,34 +89,47 @@ function paintTheme() {
 }
 paintTheme();
 setInterval(paintTheme, 60000);
-document.querySelectorAll('[data-theme]').forEach((button) => button.addEventListener('click', () => {
-  theme = button.dataset.theme;
-  try { localStorage.setItem('theme', theme); } catch { /* The theme still works for this page. */ }
-  paintTheme();
-}));
+document.querySelectorAll('[data-theme]').forEach((button) =>
+  button.addEventListener('click', () => {
+    theme = button.dataset.theme;
+    try { localStorage.setItem('theme', theme); } catch {}
+    paintTheme();
+  })
+);
 
 function clearReader() {
   prose.replaceChildren();
-  $('.vault-reader h2').textContent = ''; $('.vault-meta').textContent = '';
-  $('.vault-toc-items').replaceChildren(); $('.vault-toc').hidden = true;
-  $('.vault-mobile-toc-items').replaceChildren(); $('.mobile-article-toc').hidden = true; $('.mobile-article-toc').open = false;
-  $('.vault-related-items').replaceChildren(); $('.vault-memory-copy').textContent = ''; $('.vault-tags').replaceChildren();
-  $('.vault-reader .reading-aside-sticky').classList.remove('vault-long-rail');
-  for (const selector of ['[data-vault-date]', '[data-vault-category]', '[data-vault-duration]']) $(selector).textContent = '';
-  $('[data-reading-progress]').value = 0; $('[data-reading-percent]').textContent = '0%';
+  $('.vault-reader h2').textContent = '';
+  $('.vault-meta').textContent = '';
+  $('.vault-toc-items').replaceChildren();
+  $('.vault-toc').hidden = true;
+  $('.vault-mobile-toc-items').replaceChildren();
+  $('.mobile-article-toc').hidden = true;
+  $('.mobile-article-toc').open = false;
+  $('.vault-related-items').replaceChildren();
+  $('.vault-memory-copy').textContent = '';
+  $('.vault-tags').replaceChildren();
+  for (const selector of ['[data-vault-date]', '[data-vault-category]', '[data-vault-duration]']) {
+    const el = $(selector);
+    if (el) el.textContent = '';
+  }
+  const bar = $('[data-reading-progress-bar]');
+  if (bar) bar.style.width = '0%';
 }
+
 function setPage(post) {
   document.body.classList.toggle('reading', !!post);
   document.body.dataset.pageKind = post ? 'article' : 'section';
-  $('[data-vault-current]').hidden = !post; $('[data-vault-current]').textContent = post?.title || '';
-  $('[data-vault-crumb-divider]').hidden = !post;
-  post ? $('[data-vault-directory]').removeAttribute('aria-current') : $('[data-vault-directory]').setAttribute('aria-current', 'page');
-  $('.vault-home-parent').hidden = !!post; $('.page-toolbar .vault-back').hidden = !post;
+  const dirLink = $('[data-vault-directory]');
+  if (dirLink) {
+    if (post) dirLink.removeAttribute('aria-current');
+    else dirLink.setAttribute('aria-current', 'page');
+  }
   document.title = post ? `${post.title} · 旧时光归档 · 雪豹 Uncia` : '旧时光归档 · 雪豹 Uncia';
-  verse.classList.toggle('page-motto', !post);
-  (post ? $('.vault-reader-verse') : $('.vault-verse-intro')).append(verse);
-  scene.dataset.sceneKey = post ? `old-days/${post.file}` : 'old-days';
+  if (verse) verse.hidden = true;
+  if (scene) scene.dataset.sceneKey = post ? `old-days/${post.file}` : 'old-days';
 }
+
 function reset() {
   generation++; reading++; requests.abort(); requests = new AbortController();
   key = null; archive = null; returnFocus = null; returnScroll = 0; activeFile = null;
@@ -128,6 +142,7 @@ function reset() {
   scope = 'featured'; category = ''; limit = 80; clearReader();
   document.querySelectorAll('[data-scope]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.scope === scope)));
 }
+
 addEventListener('pagehide', () => { rememberLibrary(); reset(); history.scrollRestoration = initialScrollRestoration; });
 addEventListener('pageshow', (event) => { history.scrollRestoration = 'manual'; if (event.persisted && !archive) loadArchive(); });
 retry.addEventListener('click', loadArchive);
@@ -212,6 +227,7 @@ function syncLocation() {
 }
 addEventListener('popstate', syncLocation);
 addEventListener('hashchange', syncLocation);
+
 async function loadArchive() {
   if (retry.disabled) return;
   const session = ++generation;
@@ -223,7 +239,6 @@ async function loadArchive() {
     if (config.version !== 1 || typeof config.key !== 'string' || !/^[A-Za-z0-9+/]{43}=$/.test(config.key)) throw new Error('归档格式不受支持。');
     const bytes = Uint8Array.from(atob(config.key), (c) => c.charCodeAt(0));
     if (bytes.length !== 32) throw new Error('归档格式不受支持。');
-    // The key is public: this file packaging provides no access restriction.
     const sessionKey = await crypto.subtle.importKey('raw', bytes, { name: 'AES-GCM' }, false, ['decrypt']);
     if (session !== generation) return;
     const decoded = await decrypt('data/directory.bin', sessionKey, signal);
@@ -233,8 +248,7 @@ async function loadArchive() {
     archive = decoded.posts.map((post) => ({ ...post, category: post.category || '日常记录', featured: post.featured === true, summary: (post.summary || '').slice(0, 100) }));
     const years = [...new Set(archive.map((post) => post.date.slice(0, 4)))].sort().reverse();
     for (const value of years) year.add(new Option(value, value));
-    const daily = archive.filter((post) => post.category === '日常记录').length;
-    $('.vault-count').textContent = `${archive.length.toLocaleString()} 篇记录 · ${archive.filter((post) => post.featured).length.toLocaleString()} 篇精选 · ${daily.toLocaleString()} 篇日常记录`;
+    $('.vault-count').textContent = `共 ${archive.length.toLocaleString()} 篇 · 精选 ${archive.filter((post) => post.featured).length.toLocaleString()} 篇`;
     status.textContent = ''; library.hidden = false; restoreFilters(savedFilters());
     if (postInLocation()) syncLocation();
     else { history.replaceState(libraryState(savedFilters() || filtersSnapshot()), '', archiveURL()); showLibrary(savedFilters()); }
@@ -268,17 +282,23 @@ function renderList() {
   list.replaceChildren();
   for (const post of posts.slice(0, limit)) {
     const item = document.createElement('li'), button = document.createElement('button');
-    const time = document.createElement('time'), copy = document.createElement('span'), title = document.createElement('strong'), meta = document.createElement('span');
-    button.type = 'button'; button.dataset.post = post.file; time.dateTime = post.date.slice(0, 10); time.textContent = post.date.slice(0, 10); title.textContent = post.title;
+    const time = document.createElement('time'), copy = document.createElement('span'), title = document.createElement('strong'), meta = document.createElement('span'), arrow = document.createElement('span');
+    button.type = 'button'; button.dataset.post = post.file;
+    time.dateTime = post.date.slice(0, 10); time.textContent = post.date.slice(0, 10);
+    title.textContent = post.title;
     copy.className = 'vault-post-copy'; meta.className = 'vault-post-meta';
     meta.textContent = [post.category, post.featured ? '精选' : '', post.metadataOnly ? '仅存标题与日期' : '', ...(post.tags || []).slice(0, 3)].filter(Boolean).join(' · ');
     copy.append(title, meta);
     if (post.summary) { const summary = document.createElement('span'); summary.className = 'vault-summary'; summary.textContent = post.summary; copy.append(summary); }
-    button.append(time, copy); button.addEventListener('click', () => openPost(post, button)); item.append(button); list.append(item);
+    arrow.className = 'vault-row-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '→';
+    button.append(time, copy, arrow);
+    button.addEventListener('click', () => openPost(post, button));
+    item.append(button); list.append(item);
   }
-  $('.vault-results').textContent = posts.length ? `${posts.length.toLocaleString()} 篇 · 显示 ${Math.min(limit, posts.length)} 篇` : '当前筛选下没有记录，试试全部记录或其他年份。';
+  $('.vault-results').textContent = posts.length ? `匹配 ${posts.length.toLocaleString()} 篇 · 显示前 ${Math.min(limit, posts.length)} 篇` : '当前筛选下没有记录，试试全部记录或其他年份。';
   more.hidden = posts.length <= limit;
 }
+
 document.querySelectorAll('[data-scope]').forEach((button) => button.addEventListener('click', () => {
   scope = button.dataset.scope; limit = 80;
   document.querySelectorAll('[data-scope]').forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.scope === scope)));
@@ -288,7 +308,8 @@ search.addEventListener('input', () => { limit = 80; renderList(); rememberLibra
 year.addEventListener('change', () => { limit = 80; renderList(); rememberLibrary(); });
 more.addEventListener('click', () => { limit += 80; renderList(); rememberLibrary(); });
 document.querySelectorAll('.vault-back').forEach((button) => button.addEventListener('click', returnToLibrary));
-$('[data-vault-directory]').addEventListener('click', (event) => { if (!reader.hidden) { event.preventDefault(); returnToLibrary(); } });
+const dirLinkEl = $('[data-vault-directory]');
+if (dirLinkEl) dirLinkEl.addEventListener('click', (event) => { if (!reader.hidden) { event.preventDefault(); returnToLibrary(); } });
 
 function decorateArticle(post) {
   const toc = $('.vault-toc-items'), mobile = $('.vault-mobile-toc-items');
@@ -305,15 +326,19 @@ function decorateArticle(post) {
   });
   $('.vault-toc').hidden = !toc.children.length;
   $('.mobile-article-toc').hidden = !mobile.children.length;
-  $('.vault-reader .reading-aside-sticky').classList.toggle('vault-long-rail', toc.children.length > 8);
-  $('[data-vault-duration]').textContent = post.metadataOnly ? '仅存标题与日期' : `约 ${Math.max(1, Math.ceil(prose.textContent.replace(/\s/g, '').length / 450))} 分钟`;
+  const durEl = $('[data-vault-duration]');
+  if (durEl) durEl.textContent = post.metadataOnly ? '仅存标题与日期' : `约 ${Math.max(1, Math.ceil(prose.textContent.replace(/\s/g, '').length / 450))} 分钟阅读`;
   dispatchEvent(new Event('article-rendered'));
 }
 $('.mobile-article-toc').addEventListener('toggle', () => dispatchEvent(new Event('article-rendered')));
+
 function readerContext(post) {
-  $('[data-vault-date]').textContent = post.date.slice(0, 10);
-  $('[data-vault-category]').textContent = post.category;
-  $('[data-vault-duration]').textContent = '正在读取…';
+  const dateEl = $('[data-vault-date]');
+  const catEl = $('[data-vault-category]');
+  const durEl = $('[data-vault-duration]');
+  if (dateEl) dateEl.textContent = post.date.slice(0, 10);
+  if (catEl) catEl.textContent = post.category;
+  if (durEl) durEl.textContent = '正在读取…';
   $('.vault-memory-copy').textContent = post.summary || (post.metadataOnly ? '这篇记录目前仅保留标题与日期。' : '保留当时写下的原文。');
   for (const tag of [post.category, ...(post.tags || []).slice(0, 3)]) {
     const chip = document.createElement('span'); chip.textContent = tag; $('.vault-tags').append(chip);
@@ -321,10 +346,11 @@ function readerContext(post) {
   const related = archive.filter((item) => item.category === post.category && item.file !== post.file).slice(0, 3);
   $('.vault-related').hidden = !related.length;
   for (const item of related) {
-    const button = document.createElement('button'); button.type = 'button'; button.textContent = `${item.title} ↗`;
+    const button = document.createElement('button'); button.type = 'button'; button.textContent = `${item.title} →`;
     button.addEventListener('click', () => openPost(item, button)); $('.vault-related-items').append(button);
   }
 }
+
 prose.addEventListener('click', (event) => {
   const anchor = event.target.closest?.('a[href^="#"]');
   if (!anchor) return;
@@ -332,6 +358,7 @@ prose.addEventListener('click', (event) => {
   const heading = document.getElementById(anchor.getAttribute('href').slice(1));
   if (heading && prose.contains(heading)) heading.scrollIntoView({ block: 'start' });
 });
+
 async function openPost(post, button, navigate = true) {
   const wasLibrary = reader.hidden, current = history.state;
   let filters = savedFilters() || filtersSnapshot();
@@ -340,24 +367,30 @@ async function openPost(post, button, navigate = true) {
     filters = filtersSnapshot(button?.dataset.post || post.file);
     history.replaceState(libraryState(filters), '', archiveURL());
     history.pushState(articleState(post.file, filters, true), '', archiveURL(post.file));
-  } else if (navigate) history.replaceState(articleState(post.file, filters, current?.archiveNavigation === 1 && current.fromLibrary === true), '', archiveURL(post.file));
-  else if (current?.archiveNavigation !== 1 || current.view !== 'article' || current.file !== post.file) history.replaceState(articleState(post.file, filters, false), '', archiveURL(post.file));
+  } else if (navigate) {
+    history.replaceState(articleState(post.file, filters, current?.archiveNavigation === 1 && current.fromLibrary === true), '', archiveURL(post.file));
+  } else if (current?.archiveNavigation !== 1 || current.view !== 'article' || current.file !== post.file) {
+    history.replaceState(articleState(post.file, filters, false), '', archiveURL(post.file));
+  }
   const session = generation, articleRequest = ++reading, sessionKey = key, signal = requests.signal;
   activeFile = post.file;
   library.hidden = true; reader.hidden = false; clearReader();
   setPage(post); readerContext(post); window.scrollTo({ top: 0, behavior: 'instant' });
   $('.vault-reader h2').textContent = post.title;
-  $('.vault-meta').textContent = `${post.date} · ${post.category}${post.metadataOnly ? ' · 仅存标题与日期' : ''} · 正在读取…`;
-  $('.vault-back').focus();
+  $('.vault-meta').textContent = '正在读取归档原文…';
+  $('.vault-back')?.focus();
   try {
     const content = await decrypt(`data/posts/${post.file}`, sessionKey, signal);
     if (session !== generation || articleRequest !== reading) return;
     if (typeof content.html !== 'string') throw new Error('正文格式错误。');
     prose.replaceChildren(sanitizeArticle(content.html));
-    $('.vault-meta').textContent = `${post.date} · ${post.category}${post.metadataOnly ? ' · 仅存标题与日期' : ''}`;
+    $('.vault-meta').textContent = '';
     decorateArticle(post);
   } catch (error) {
-    if (session === generation && articleRequest === reading && error.name !== 'AbortError') $('.vault-meta').textContent = '这篇记录暂时无法读取，请返回目录后重试。';
+    if (session === generation && articleRequest === reading && error.name !== 'AbortError') {
+      $('.vault-meta').textContent = '这篇记录暂时无法读取，请返回目录后重试。';
+    }
   }
 }
+
 loadArchive();

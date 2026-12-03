@@ -1,13 +1,73 @@
 ---
 import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<Base title="关于" active="about">
-  <article class="prose" style="margin-top: 48px">
-    <h1 style="font-family:var(--display-font)">雪豹 · UNCIA</h1>
-    <p>把学习、思考和做出来的东西，放在一个地方。</p>
-    <p>这里有 AI 学习、哲学阅读、工作中的方法，也有旅行影像和互动作品。博客里，放着新写的文章、个人月结，以及更早的文字归档。</p>
-    <p><a href="/ai-learning/">从 AI 学习开始 →</a>　<a href="/works/">看作品 →</a>　<a href="/blog/">去博客 →</a></p>
-    <p>想交流，可以<a href="/contact/">用微信联系</a>，或在 <a href="https://github.com/xueuncia-product">GitHub</a> 找到我。</p>
-    <section id="fonts" style="margin-top:64px"><h2>字体与图像</h2><p>水墨标题使用 Ma Shan Zheng 毛笔字体；太极主题使用小米 MiSans；云端英文使用 Google Sans Flex。正文和导航分别按阅读与操作的需要排版。</p><p>本网站使用了 MiSans 字体。字体版权和完整许可说明见<a href="/fonts/NOTICE.md">字体声明</a>。旅行参考图各自保留作者与来源，影片与雪豹素材在相应页面注明。</p></section>
+<Base title="关于" description="关于雪豹 Uncia：学习、思考、作品与站点字体图像声明。" active="about">
+  <header class="page-header">
+    <nav class="inline-crumb" aria-label="页面位置">
+      <a href={`${base}/`}>首页</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">关于</span>
+    </nav>
+    <h1>雪豹 · UNCIA</h1>
+    <p>把学习、思考和做出来的东西，安安静静放在一个地方。</p>
+  </header>
+
+  <article class="prose about-prose">
+    <p>这里有 AI 学习、哲学阅读、工作中的方法，也有旅行影像和互动作品。博客里放着新写的文章、个人月结，以及更早的旧时光文字归档。</p>
+    <div class="about-links">
+      <a class="about-pill" href={`${base}/ai-learning/`}>从 AI 学习开始 →</a>
+      <a class="about-pill" href={`${base}/works/`}>浏览作品 →</a>
+      <a class="about-pill" href={`${base}/blog/`}>进入博客 →</a>
+      <a class="about-pill" href={`${base}/contact/`}>微信联系 →</a>
+    </div>
+    <p>也可以在 <a href="https://github.com/xueuncia-product" target="_blank" rel="noopener noreferrer">GitHub (@xueuncia-product)</a> 或 <a href="https://space.bilibili.com/23674499" target="_blank" rel="noopener noreferrer">B 站空间</a>找到我。</p>
+
+    <section id="fonts" class="about-section">
+      <h2>字体与图像声明</h2>
+      <p>水墨主题标题使用 Ma Shan Zheng 毛笔字体、正文使用宋体/思源宋体；太极主题使用小米 MiSans；云端主题使用 Google Sans Flex 与 Noto Sans SC。三套主题共用同一套布局网格与交互规范。</p>
+      <p>本网站使用了 MiSans 字体。字体版权和完整许可说明见 <a href={`${base}/fonts/NOTICE.md`}>字体声明（NOTICE.md）</a>。旅行参考图各自保留作者与来源，影片与雪豹素材在相应页面注明。</p>
+    </section>
   </article>
 </Base>
+
+<style>
+  .about-prose {
+    max-width: 820px;
+  }
+
+  .about-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0 28px;
+  }
+
+  .about-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 13.5px/1.4 var(--ui-font);
+    text-decoration: none !important;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .about-pill:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+
+  .about-section {
+    margin-top: 44px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+
+  .about-section h2 {
+    margin-top: 0;
+  }
+</style>

@@ -6,47 +6,170 @@
   <meta name="robots" content="noindex" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'" />
   <title>旧时光归档 · 雪豹 Uncia</title>
-  <link rel="stylesheet" href="/fonts/fonts.css?v=redesign-20261010" />
+  <link rel="icon" href="/leo_sit.webp" type="image/webp" />
+  <link rel="stylesheet" href="/fonts/fonts.css?v=redesign-20261203" />
+  <link rel="stylesheet" href="/themes/typography.css?v=redesign-20261203" />
+  <link rel="stylesheet" href="/shell.css?v=redesign-20261203" />
   <link rel="stylesheet" href="./gate.css" />
-  <link rel="stylesheet" href="/themes/scenes.css?v=redesign-20261010" />
-  <link rel="stylesheet" href="/themes/typography.css?v=redesign-20261010" />
-  <link rel="stylesheet" href="/shell.css?v=redesign-20261010-2" />
-  <link rel="stylesheet" href="/companion.css?v=redesign-20261010" />
-  <script type="module" src="/themes/scenes.js?v=redesign-20261010"></script>
-  <script type="module" src="/site.js?v=redesign-20261010"></script>
-  <script type="module" src="/companion.js?v=redesign-20261010"></script>
+  <link rel="stylesheet" href="/companion.css?v=redesign-20261203" />
+  <script type="module" src="/site.js?v=redesign-20261203"></script>
+  <script type="module" src="/companion.js?v=redesign-20261203"></script>
 </head>
 <body data-page-kind="section">
-  <div data-theme-scene data-scene-key="old-days" aria-hidden="true"></div>
-  <header class="vault-shell vault-topbar">
-    <a class="vault-logo" href="/" aria-label="雪豹 Uncia 首页">Uncia</a>
-    <nav class="vault-site-links" aria-label="主导航"><ul><li><a href="/ai-learning/">AI 学习</a></li><li><a href="/philosophy/">哲学</a></li><li><a href="/methods/">工作方法论</a></li><li><a href="/works/">作品展示</a></li><li><a href="/blog/">博客</a></li><li><a href="/contact/">联系</a></li></ul></nav>
-    <div class="vault-actions">
-      <div class="vault-theme" aria-label="页面主题"><button type="button" data-theme="sky" aria-pressed="true"><span aria-hidden="true">☁</span> 云端</button><button type="button" data-theme="cosmos" aria-pressed="false"><span aria-hidden="true">☯</span> 太极</button><button type="button" data-theme="ink" aria-pressed="false"><svg class="theme-icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m13.5 2 4 4-8.7 8.7-4.6.6.6-4.6Z"/><path d="m11.5 4 4 4M3 17l3-.3"/></svg> 水墨</button></div>
+  <div class="reading-progress-bar" aria-hidden="true">
+    <div class="reading-progress-fill" data-reading-progress-bar></div>
+  </div>
+  <header class="vault-topbar">
+    <div class="site-header-inner">
+      <a class="vault-logo" href="/" aria-label="雪豹 Uncia 首页">Uncia</a>
+      <nav class="vault-site-links" aria-label="主导航">
+        <ul>
+          <li><a href="/ai-learning/">AI 学习</a></li>
+          <li><a href="/philosophy/">哲学</a></li>
+          <li><a href="/methods/">方法论</a></li>
+          <li><a href="/works/">作品</a></li>
+          <li><a href="/blog/" aria-current="page">博客</a></li>
+          <li><a href="/about/">关于</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <div class="vault-theme" role="group" aria-label="页面主题">
+          <button type="button" data-theme="sky" aria-pressed="true" title="云端"><span aria-hidden="true">☁</span><span class="theme-label">云端</span></button>
+          <button type="button" data-theme="cosmos" aria-pressed="false" title="太极"><span aria-hidden="true">☯</span><span class="theme-label">太极</span></button>
+          <button type="button" data-theme="ink" aria-pressed="false" title="水墨">
+            <svg class="theme-icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m13.5 2 4 4-8.7 8.7-4.6.6.6-4.6Z"/><path d="m11.5 4 4 4M3 17l3-.3"/></svg><span class="theme-label">水墨</span>
+          </button>
+        </div>
+        <details class="mobile-navigation">
+          <summary aria-label="打开网站导航">菜单</summary>
+          <nav aria-label="移动导航">
+            <a href="/ai-learning/">AI 学习</a>
+            <a href="/philosophy/">哲学</a>
+            <a href="/methods/">方法论</a>
+            <a href="/works/">作品</a>
+            <a href="/blog/" aria-current="page">博客</a>
+            <a href="/about/">关于</a>
+            <a href="/contact/">联系</a>
+          </nav>
+        </details>
+      </div>
     </div>
-    <details class="mobile-navigation"><summary aria-label="打开网站导航">菜单</summary><nav aria-label="移动导航"><a href="/ai-learning/">AI 学习</a><a href="/philosophy/">哲学</a><a href="/methods/">工作方法论</a><a href="/works/">作品展示</a><a href="/blog/">博客</a><a href="/about/">关于</a><a href="/contact/">联系</a></nav></details>
   </header>
-  <div class="vault-shell page-toolbar"><nav class="breadcrumbs" aria-label="页面位置"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/blog/">博客</a><span aria-hidden="true">/</span><a href="/old-days/" data-vault-directory aria-current="page">旧时光归档</a><span data-vault-crumb-divider aria-hidden="true" hidden>/</span><span data-vault-current aria-current="page" hidden></span></nav><a class="parent-link vault-home-parent" href="/blog/">← 回博客</a><button class="parent-link vault-back" type="button" hidden>← 返回目录</button></div>
+
   <main class="vault-shell vault-main">
-    <div class="vault-verse-intro"><aside class="page-motto" data-theme-verse data-compact></aside></div>
-    <header class="vault-heading"><small>UNCIA · ARCHIVE</small><h1>旧时光归档</h1><p>更早的博客文字，按年份归档在这里，慢慢看。</p></header>
-    <p class="vault-status" role="status" aria-live="polite">正在整理书架…</p><button class="vault-retry" type="button" hidden>重新读取</button>
+    <header class="page-header vault-heading">
+      <nav class="inline-crumb" aria-label="页面位置">
+        <a href="/">首页</a>
+        <span aria-hidden="true">/</span>
+        <a href="/blog/">博客</a>
+        <span aria-hidden="true">/</span>
+        <a href="/old-days/" data-vault-directory aria-current="page">旧时光归档</a>
+      </nav>
+      <div class="page-header-top">
+        <div>
+          <h1>旧时光归档</h1>
+          <p>更早的博客文字与读书札记，按年份安静收在这里，慢慢翻看。</p>
+        </div>
+        <span class="page-header-stat vault-count"></span>
+      </div>
+    </header>
+
+    <p class="vault-status" role="status" aria-live="polite">正在整理书架…</p>
+    <button class="vault-retry" type="button" hidden>重新读取</button>
+
     <section class="vault-library" aria-label="归档目录" hidden>
-      <p class="vault-count"></p>
-      <div class="vault-views" aria-label="浏览范围"><button type="button" data-scope="featured" aria-pressed="true">精选文章</button><button type="button" data-scope="all" aria-pressed="false">全部记录</button></div>
+      <div class="vault-toolbar">
+        <div class="vault-views" role="group" aria-label="浏览范围">
+          <button type="button" data-scope="featured" aria-pressed="true">精选文章</button>
+          <button type="button" data-scope="all" aria-pressed="false">全部记录</button>
+        </div>
+        <div class="vault-filters">
+          <label class="vault-filter-field" for="vault-year">
+            <span class="sr-only">按年份筛选</span>
+            <select id="vault-year"><option value="">全部年份</option></select>
+          </label>
+          <label class="vault-filter-field" for="vault-search">
+            <span class="sr-only">搜索标题</span>
+            <input id="vault-search" type="search" placeholder="在旧时光里搜关键词…" />
+          </label>
+          <a class="vault-back-blog" href="/blog/">← 回当前博客</a>
+        </div>
+      </div>
       <div class="vault-categories" aria-label="内容分类"></div>
-      <div class="vault-filters"><label for="vault-year">年份<select id="vault-year"><option value="">全部年份</option></select></label><label for="vault-search">搜索标题<input id="vault-search" type="search" placeholder="找一段旧时光" /></label></div>
       <p class="vault-results" role="status" aria-live="polite"></p>
-      <ol class="vault-list"></ol><button class="vault-more" type="button" hidden>再看一些</button>
+      <ol class="vault-list"></ol>
+      <button class="vault-more" type="button" hidden>再看一些</button>
     </section>
+
+    <button class="reading-wide-restore vault-wide-restore" type="button" data-wide-toggle aria-pressed="false" hidden>展开目录</button>
     <section class="vault-reader reading-layout" aria-label="文章阅读" hidden>
-      <aside class="reading-context"><div class="reading-context-sticky"><small>OLD DAYS · READING</small><h3>旧时光</h3><p>沿着曾经写下的文字，回到某一个当时。</p><button class="vault-back article-back" type="button">← 返回目录</button><div class="reading-metadata"><span data-vault-date></span><span data-vault-category></span><span data-vault-duration></span></div><div class="reading-progress"><label for="vault-reading-progress">阅读进度<span data-reading-percent>0%</span></label><progress id="vault-reading-progress" data-reading-progress max="100" value="0"></progress></div><a class="reading-contact" href="/works/">看看今天的作品 ↗</a></div></aside>
-      <div class="vault-reading-center"><header class="vault-article-heading"><small class="vault-kicker">UNCIA · ARCHIVE</small><h2 id="vault-post-title" role="heading" aria-level="1"></h2><p class="vault-meta" role="status" aria-live="polite"></p><details class="mobile-article-toc" hidden><summary>本篇目录</summary><nav class="vault-mobile-toc-items" data-article-toc aria-label="手机文章目录"></nav></details></header><article class="vault-prose" data-reading-body aria-label="归档正文"></article><nav class="article-end" aria-label="读完这篇"><span>这一段旧时光，到这里。</span><button class="vault-back" type="button">← 返回目录</button><a href="/">去首页</a><a href="/works/">作品展示 ↗</a></nav></div>
-      <aside class="reading-aside"><div class="reading-aside-sticky"><nav class="article-toc vault-toc" data-article-toc aria-label="本篇目录" hidden><small>本篇目录</small><div class="vault-toc-items"></div></nav><section class="vault-memory"><small>这段旧时光</small><p class="vault-memory-copy"></p><div class="vault-tags"></div></section><div class="vault-reader-verse"></div><nav class="related-reading vault-related" aria-label="同类篇目"><small>同类篇目</small><div class="vault-related-items"></div></nav></div></aside>
+      <div class="vault-reading-center reading-main">
+        <header class="article-heading vault-article-heading">
+          <div class="article-meta-bar">
+            <nav class="inline-crumb" aria-label="归档位置">
+              <a href="/">首页</a>
+              <span aria-hidden="true">/</span>
+              <a href="/blog/">博客</a>
+              <span aria-hidden="true">/</span>
+              <button class="crumb-btn vault-back" type="button">旧时光归档</button>
+            </nav>
+            <div class="article-stats">
+              <span data-vault-date></span>
+              <span class="sep" aria-hidden="true">·</span>
+              <span data-vault-category></span>
+              <span class="sep" aria-hidden="true">·</span>
+              <span data-vault-duration></span>
+            </div>
+          </div>
+          <h2 id="vault-post-title" role="heading" aria-level="1"></h2>
+          <p class="vault-meta" role="status" aria-live="polite"></p>
+          <details class="mobile-article-toc" hidden>
+            <summary>本篇目录</summary>
+            <nav class="vault-mobile-toc-items" data-article-toc aria-label="手机文章目录"></nav>
+          </details>
+        </header>
+        <article class="prose vault-prose" data-reading-body aria-label="归档正文"></article>
+        <nav class="article-end" aria-label="读完这篇">
+          <button class="vault-back" type="button">← 返回旧时光目录</button>
+          <div class="article-end-links">
+            <a href="/blog/">当前博客</a>
+            <a href="/works/">作品展示 →</a>
+          </div>
+        </nav>
+      </div>
+
+      <aside class="reading-aside">
+        <div class="reading-aside-sticky">
+          <button class="toc-wide-toggle" type="button" data-wide-toggle aria-pressed="false">⤢ 收起目录 · 宽屏阅读</button>
+          <nav class="article-toc vault-toc" data-article-toc aria-label="本篇目录" hidden>
+            <small>本篇目录</small>
+            <div class="vault-toc-items"></div>
+          </nav>
+          <section class="vault-memory">
+            <small>这段旧时光</small>
+            <p class="vault-memory-copy"></p>
+            <div class="vault-tags"></div>
+          </section>
+          <nav class="related-reading vault-related" aria-label="同类篇目">
+            <small>同类篇目</small>
+            <div class="vault-related-items"></div>
+          </nav>
+        </div>
+      </aside>
     </section>
+
     <noscript><p>请开启浏览器 JavaScript 后浏览归档。</p></noscript>
   </main>
-  <footer class="vault-shell vault-footer"><span>© 2026 雪豹 Uncia</span><a href="/contact/">微信联系</a><nav aria-label="页脚导航"><a href="/">首页</a><a href="/works/">作品</a><a href="/about/">关于</a><a href="/about/#fonts">字体声明</a><button type="button" data-back-to-top>回到顶部 ↑</button></nav></footer>
+
+  <footer class="site-footer vault-footer">
+    <span>© 2026 雪豹 Uncia</span>
+    <nav aria-label="页脚导航">
+      <a href="/contact/">微信联系</a>
+      <a href="https://github.com/xueuncia-product" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="/about/#fonts">字体声明</a>
+      <button type="button" data-back-to-top>回到顶部 ↑</button>
+    </nav>
+  </footer>
   <script type="module" src="./gate.js"></script>
 </body>
 </html>

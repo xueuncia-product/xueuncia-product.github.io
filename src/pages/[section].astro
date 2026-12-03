@@ -8,15 +8,23 @@ import { SECTIONS, LEGACY_SECTIONS, canonicalSection } from '../sections';
 export function getStaticPaths() {
   return [
     ...SECTIONS.map((s) => ({ params: { section: s.key }, props: { s } })),
-    ...Object.entries(LEGACY_SECTIONS).map(([section, target]) => ({ params: { section }, props: { s: SECTIONS.find((s) => s.key === target)! } })),
+    ...Object.entries(LEGACY_SECTIONS).map(([section, target]) => ({
+      params: { section },
+      props: { s: SECTIONS.find((s) => s.key === target)! },
+    })),
   ];
 }
+
 const { s } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const posts = (await getCollection('posts', (p) => !p.data.draft && !p.data.private && p.data.source !== 'sina' && canonicalSection(p.data.section) === s.key))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
 const cycleVideo = posts.find((p) => p.id === 'jian-zhouqi');
-const articles = s.key === 'works' ? posts.filter((p) => !['jian-zhouqi', 'moon-ink-mv', 'cijiumen-mv'].includes(p.id)) : posts;
+const articles = s.key === 'works'
+  ? posts.filter((p) => !['jian-zhouqi', 'moon-ink-mv', 'cijiumen-mv'].includes(p.id))
+  : posts;
+
 const videoGroups = [
   { key: 'history', title: '世界历史年表', description: '沿着同一张地图和时间轴，看中国与世界同时发生的故事。' },
   { key: 'ai', title: 'AI 与创作', description: '工具实践、工作的变化，以及一段关于周期的思考。' },
@@ -24,73 +32,408 @@ const videoGroups = [
   { key: 'travel', title: '旅行影像', description: 'B 站旅行成片与本站的峡湾原声短片，分别注明入口。' },
   { key: 'life-games', title: '游戏与生活', description: '更早的对局、虚拟形象与日常记录，展开后浏览。' },
 ];
-if (new Set(bilibiliWorks.map((work) => work.bvid)).size !== bilibiliWorks.length || bilibiliWorks.some((work) =>
-  !/^BV[1-9A-HJ-NP-Za-km-z]{10}$/.test(work.bvid) || !videoGroups.some((group) => group.key === work.category) ||
-  work.cover !== `/media/bilibili/${work.bvid}.jpg` || !work.title.trim() || !work.summary.trim() ||
-  !/^\d{4}-\d{2}-\d{2}$/.test(work.publishedAt) || !Number.isInteger(work.durationSeconds) || work.durationSeconds <= 0 ||
-  ('localHref' in work && !/^\/p\/(?:cijiumen-mv|moon-ink-mv)\/$/.test(work.localHref))
-)) throw new Error('Bilibili works must use unique public BV IDs, local covers and approved detail links.');
+
+if (
+  new Set(bilibiliWorks.map((work) => work.bvid)).size !== bilibiliWorks.length ||
+  bilibiliWorks.some((work) =>
+    !/^BV[1-9A-HJ-NP-Za-km-z]{10}$/.test(work.bvid) ||
+    !videoGroups.some((group) => group.key === work.category) ||
+    work.cover !== `/media/bilibili/${work.bvid}.jpg` ||
+    !work.title.trim() ||
+    !work.summary.trim() ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(work.publishedAt) ||
+    !Number.isInteger(work.durationSeconds) ||
+    work.durationSeconds <= 0 ||
+    ('localHref' in work && !/^\/p\/(?:cijiumen-mv|moon-ink-mv)\/$/.test(work.localHref))
+  )
+) {
+  throw new Error('Bilibili works must use unique public BV IDs, local covers and approved detail links.');
+}
+
 const siteVideos = [
   ...(cycleVideo ? [{ category: 'ai', title: cycleVideo.data.title, summary: '从人与行业、产业、历史到人生，思考中年的选择与长期积累。', cover: `${base}/media/jian-zhouqi/cover-9x16.jpg`, durationSeconds: 210, localHref: `${base}/p/jian-zhouqi/` }] : []),
   { category: 'travel', title: '人生不虚此行 · 峡湾原声', summary: '本人实拍。根据原素材与旧剪辑记录重建的 26 秒原声短片。', cover: `${base}/media/new-zealand/fjord-original-sound.jpg`, durationSeconds: 26, localHref: `${base}/new-zealand/#fjord-original-sound` },
   { category: 'travel', title: '万壑飞泉 · 此行不虚', summary: '本人实拍。根据原素材与旧剪辑记录重建的 13 秒瀑布原声短片。', cover: `${base}/media/new-zealand/waterfall-moments.jpg`, durationSeconds: 13, localHref: `${base}/new-zealand/#waterfall-moments` },
 ];
+
+const totalVideos = bilibiliWorks.length + siteVideos.length;
+const readingMinutes = (body?: string) => Math.max(1, Math.ceil((body || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length / 400));
 ---
 <Base title={s.name} description={s.desc} active={s.key}>
-  <header class="section-heading"><small>{s.en}</small><h1 style={`--section-color: ${s.color}`}>{s.name}</h1><p>{s.desc}</p></header>
+  <header class="page-header">
+    <nav class="inline-crumb" aria-label="页面位置">
+      <a href={`${base}/`}>首页</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{s.name}</span>
+    </nav>
+    <div class="page-header-top">
+      <div>
+        <h1>{s.name}</h1>
+        <p>{s.desc}</p>
+      </div>
+      {s.key === 'works'
+        ? <span class="page-header-stat">{totalVideos} 部视频 · 3 项互动与旅行</span>
+        : <span class="page-header-stat">共 {articles.length} 篇文章</span>
+      }
+    </div>
+    {s.key === 'works' && (
+      <nav class="works-jump" aria-label="作品分区跳转">
+        <a href="#interactive">互动与旅行 <span>3</span></a>
+        <a href="#videos">视频作品 <span>{totalVideos}</span></a>
+        {articles.length > 0 && <a href="#notes">制作手记 <span>{articles.length}</span></a>}
+      </nav>
+    )}
+  </header>
+
   {s.key === 'works' && (
     <>
-      <nav class="works-index" aria-label="作品分类"><a href="#videos">视频作品 ↓</a><a href="#interactive">互动作品 ↓</a><a href="#travel-tools">旅行工具 ↓</a>{articles.length > 0 && <a href="#notes">制作手记 ↓</a>}</nav>
+      <section id="interactive" class="works-section first-section" aria-labelledby="interactive-title">
+        <div class="works-head">
+          <div>
+            <small class="eyebrow">INTERACTIVE &amp; TRAVEL</small>
+            <h2 id="interactive-title">互动与旅行作品</h2>
+          </div>
+        </div>
+        <div class="featured-grid" id="travel-tools">
+          <a class="showcase-card featured-card" href={`${base}/multi-agent/`}>
+            <div class="featured-preview preview-agent" aria-hidden="true">
+              <span class="preview-tag">FLOW · 1 + 4</span>
+              <strong>多 Agent 协作架构</strong>
+            </div>
+            <span class="eyebrow">互动演示</span>
+            <h3>多个 Agent，怎样一起完成一件事？</h3>
+            <p>从拆分任务、并行工作，到复核归并。点击节点查看角色分工、模型配置与交付依据。</p>
+            <span class="text-link">打开互动展示 →</span>
+          </a>
+
+          <a class="showcase-card featured-card" href={`${base}/new-zealand/#route`}>
+            <div class="featured-preview preview-photo">
+              <img src={`${base}/media/new-zealand/fjord-original-sound.jpg`} alt="新西兰南岛峡湾原声短片封面" loading="lazy" decoding="async" />
+            </div>
+            <span class="eyebrow">旅行工具 &amp; 影像</span>
+            <h3>新西兰南岛 · 九天自驾</h3>
+            <p>两段本人实拍峡湾瀑布原声短片、城市级路线、目的地参考图库与共同行程手记。</p>
+            <span class="text-link">查看影像与路线 →</span>
+          </a>
+
+          <a class="showcase-card featured-card" href={`${base}/games/`}>
+            <div class="featured-preview preview-games" aria-hidden="true">
+              <span class="preview-tag">01 · 02 · 03</span>
+              <strong>旅途中的小游戏</strong>
+            </div>
+            <span class="eyebrow">学习与互动</span>
+            <h3>南岛闯关、德州学习与思维实验</h3>
+            <p>为旅途准备的三件互动小作品，逐一明确公开访问范围与离线限制。</p>
+            <span class="text-link">看小游戏作品 →</span>
+          </a>
+        </div>
+      </section>
+
       <section id="videos" class="works-section" aria-labelledby="videos-title">
-        <div class="works-heading"><small>Films &amp; video essays</small><h2 id="videos-title">视频作品</h2><p>历史、AI、水墨与旅途，各自成集。</p></div>
-        <p class="video-source">更新于 2026-10-23 · 已整理 {bilibiliWorks.length} 部公开 B 站作品。<a href="https://space.bilibili.com/23674499" target="_blank" rel="noopener noreferrer">雪豹Uncia 的 B 站空间 ↗</a></p>
-        <nav class="video-index" aria-label="视频分类">{videoGroups.map((group) => <a href={`#video-${group.key}`}>{group.title}</a>)}</nav>
+        <div class="works-head">
+          <div>
+            <small class="eyebrow">FILMS &amp; VIDEO ESSAYS</small>
+            <h2 id="videos-title">视频作品</h2>
+            <p>更新于 2026-10-23 · 已整理 {bilibiliWorks.length} 部公开 B 站作品与 {siteVideos.length} 部站内短片。</p>
+          </div>
+          <a class="bili-space-link" href="https://space.bilibili.com/23674499" target="_blank" rel="noopener noreferrer">
+            雪豹Uncia 的 B 站空间 ↗
+          </a>
+        </div>
+        <nav class="video-index" aria-label="视频分类">
+          {videoGroups.map((group) => <a href={`#video-${group.key}`}>{group.title}</a>)}
+        </nav>
         {videoGroups.map((group) => {
           const Group = group.key === 'life-games' ? 'details' : 'section';
           const videos = [...bilibiliWorks, ...siteVideos].filter((work) => work.category === group.key);
-          return <Group class="video-group" id={`video-${group.key}`} aria-labelledby={`video-${group.key}-title`}>
-            {group.key === 'life-games' ? <summary><h3 id={`video-${group.key}-title`}>{group.title}<span>{videos.length} 部 · 早期记录</span></h3></summary> : <h3 class="video-group-title" id={`video-${group.key}-title`}>{group.title}<span>{videos.length} 部</span></h3>}
-            <p class="video-group-description">{group.description}</p>
-            <div class="video-works">{videos.map((work) => <VideoWorkCard work={work} />)}</div>
-          </Group>;
+          return (
+            <Group class="video-group" id={`video-${group.key}`} aria-labelledby={`video-${group.key}-title`}>
+              {group.key === 'life-games'
+                ? <summary><h3 id={`video-${group.key}-title`}>{group.title} <span>{videos.length} 部 · 早期记录（点击展开）</span></h3></summary>
+                : <h3 class="video-group-title" id={`video-${group.key}-title`}>{group.title} <span>{videos.length} 部</span></h3>
+              }
+              <p class="video-group-description">{group.description}</p>
+              <div class="video-works">{videos.map((work) => <VideoWorkCard work={work} />)}</div>
+            </Group>
+          );
         })}
-      </section>
-      <section id="interactive" class="works-section" aria-labelledby="interactive-title">
-        <div class="works-heading"><small>Interactive works</small><h2 id="interactive-title">互动作品</h2></div>
-        <div class="showcase-list"><a class="showcase-feature" href={`${base}/multi-agent/`}>
-          <span class="eyebrow">流程演示</span><h3>多个 Agent，怎样一起完成一件事？</h3><p>从拆分任务、并行工作，到复核归并。点开角色，看每一步该交付什么。</p><span class="text-link">打开互动展示 →</span>
-        </a>
-        <a class="showcase-feature" href={`${base}/games/`}><span class="eyebrow">学习与互动</span><h3>旅途中的小游戏</h3><p>南岛知识闯关、德州学习室与思维实验，明确当前访问限制。</p><span class="text-link">看小游戏作品 →</span></a></div>
-      </section>
-      <section id="travel-tools" class="works-section" aria-labelledby="travel-tools-title">
-        <div class="works-heading"><small>Travel tools</small><h2 id="travel-tools-title">旅行工具</h2></div>
-        <a class="showcase-feature" href={`${base}/new-zealand/#route`}><span class="eyebrow">新西兰南岛 · 九天自驾计划</span><h3>从一条路线，到一本行程手记</h3><p>城市路线、目的地参考图库与共同行程妙搭，把旅途的准备留在一个地方。</p><span class="text-link">看路线与行程工具 →</span></a>
       </section>
     </>
   )}
+
   {articles.length === 0 ? (
     s.key !== 'works' && <p class="empty-state">内容正在整理，准备好后会放在这里。</p>
   ) : (
     <section id={s.key === 'works' ? 'notes' : undefined} class:list={{ 'works-section': s.key === 'works' }} aria-labelledby={s.key === 'works' ? 'notes-title' : undefined}>
-      {s.key === 'works' && <div class="works-heading"><small>Making notes</small><h2 id="notes-title">制作手记</h2></div>}
-      <ul class="article-list">
-      {articles.map((p) => (
-        <li>
-          <time datetime={p.data.date.toISOString()}>{p.data.date.toISOString().slice(0, 10)}</time>
-          <div><a href={`${base}/p/${p.id}/`}>{p.data.title}</a>{p.data.summary && <p>{p.data.summary}</p>}</div>
-        </li>
-      ))}
+      {s.key === 'works' && (
+        <div class="works-head">
+          <div>
+            <small class="eyebrow">MAKING NOTES</small>
+            <h2 id="notes-title">制作手记</h2>
+          </div>
+        </div>
+      )}
+      <ul class="editorial-list">
+        {articles.map((p) => {
+          const dateStr = p.data.date.toISOString().slice(0, 10);
+          return (
+            <li>
+              <a class="editorial-row no-badge" href={`${base}/p/${p.id}/`}>
+                <time class="editorial-date" datetime={p.data.date.toISOString()}>{dateStr}</time>
+                <div class="editorial-main">
+                  <span class="editorial-title">{p.data.title}</span>
+                  {p.data.summary && <span class="editorial-summary">{p.data.summary}</span>}
+                </div>
+                <span class="editorial-right">
+                  <span>{readingMinutes(p.body)} min</span>
+                  <span class="editorial-arrow" aria-hidden="true">→</span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </section>
   )}
 </Base>
 
 <style>
-  .works-index { display: flex; flex-wrap: wrap; gap: 16px 28px; font-size: 15px; }.works-index a { text-decoration: none; }
-  .works-section { margin-top: 56px; scroll-margin-top: 28px; }.works-heading { margin-bottom: 24px; }.works-heading small { font: 11px/1.5 var(--mono); letter-spacing: 2px; text-transform: uppercase; color: var(--mute); }.works-heading h2 { font-size: 29px; font-weight: 600; line-height: 1.5; margin: 10px 0 8px; }.works-heading p { font-size: 16px; line-height: 1.8; color: var(--mute); margin: 0; }
-  .video-source { color: var(--mute); font: 14px/1.9 var(--ui-font); }.video-source a { color: var(--blue); white-space: normal; }.video-index { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 36px; }.video-index a { border: 1px solid var(--line); border-radius: 999px; padding: 8px 15px; background: var(--chip); font: 13px/1.6 var(--ui-font); text-decoration: none; color: var(--ink); }.video-group { margin-top: 40px; scroll-margin-top: 100px; }.video-group-title, .video-group summary h3 { font: 500 25px/1.6 var(--display-font); margin: 0; }.video-group h3 > span { margin-left: 16px; font: 12px/1.8 var(--ui-font); color: var(--mute); }.video-group-description { color: var(--mute); font: 15px/1.8 var(--body-font); margin: 8px 0 22px; }.video-group summary { cursor: pointer; }.video-group summary h3 { display: inline; }.video-group[open] summary { margin-bottom: 8px; }.video-works { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-  .showcase-list { display: grid; gap: 20px; }.showcase-feature h3 { font-size: 26px; font-weight: 600; line-height: 1.5; margin: 12px 0 8px; }
-  :global(.ink) .video-group-title, :global(.ink) .video-group summary h3 { font-weight: 400; }
-  @media(max-width:750px) { .video-works { grid-template-columns: 1fr; } }
-  @media(max-width:600px) { .works-index { gap: 14px 20px; font-size: 14px; }.works-section { margin-top: 42px; }.works-heading h2 { font-size: 25px; }.works-heading p { font-size: 15px; }.showcase-feature h3 { font-size: 23px; }.video-group h3 > span { display: block; margin-left: 0; }.video-index { margin-bottom: 28px; } }
+  .works-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .works-jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 13px/1.4 var(--ui-font);
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .works-jump a:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+
+  .works-jump a span {
+    font: 500 11px/1 var(--mono);
+    color: var(--mute);
+  }
+
+  .works-section {
+    margin-top: 52px;
+    scroll-margin-top: 76px;
+  }
+
+  .works-section.first-section {
+    margin-top: 8px;
+  }
+
+  .works-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-bottom: 22px;
+  }
+
+  .works-head h2 {
+    margin: 6px 0 4px;
+    font-family: var(--display-font);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  :global(html.ink) .works-head h2 {
+    font-weight: 400;
+    font-size: 28px;
+  }
+
+  .works-head p {
+    margin: 0;
+    color: var(--mute);
+    font: 400 14.5px/1.65 var(--body-font);
+  }
+
+  .bili-space-link {
+    font: 500 13.5px/1.5 var(--ui-font);
+    color: var(--blue);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .bili-space-link:hover {
+    text-decoration: underline;
+  }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .featured-card {
+    padding: 18px;
+  }
+
+  .featured-preview {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+  }
+
+  .preview-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .preview-agent,
+  .preview-games {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px;
+  }
+
+  .preview-agent {
+    background: radial-gradient(circle at 85% 12%, color-mix(in srgb, var(--accent-ai) 20%, var(--surface)), var(--surface-hover));
+  }
+
+  .preview-games {
+    background: radial-gradient(circle at 85% 12%, color-mix(in srgb, var(--accent-methods) 20%, var(--surface)), var(--surface-hover));
+  }
+
+  .preview-tag {
+    font: 600 10.5px/1.4 var(--mono);
+    letter-spacing: 0.12em;
+    color: var(--blue);
+  }
+
+  .preview-agent strong,
+  .preview-games strong {
+    font-family: var(--display-font);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  :global(html.ink) .preview-agent strong,
+  :global(html.ink) .preview-games strong {
+    font-weight: 400;
+  }
+
+  .video-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 28px;
+  }
+
+  .video-index a {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 14px;
+    background: var(--surface);
+    font: 500 13px/1.4 var(--ui-font);
+    text-decoration: none;
+    color: var(--mute);
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .video-index a:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+
+  .video-group {
+    margin-top: 38px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 84px;
+  }
+
+  .video-group:first-of-type {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .video-group-title,
+  .video-group summary h3 {
+    font-family: var(--display-font);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.45;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  :global(html.ink) .video-group-title,
+  :global(html.ink) .video-group summary h3 {
+    font-weight: 400;
+    font-size: 23px;
+  }
+
+  .video-group h3 > span {
+    margin-left: 10px;
+    font: 500 12px/1.5 var(--mono);
+    color: var(--mute);
+  }
+
+  .video-group-description {
+    color: var(--mute);
+    font: 400 14.5px/1.7 var(--body-font);
+    margin: 6px 0 20px;
+  }
+
+  .video-group summary {
+    cursor: pointer;
+    color: var(--ink);
+  }
+
+  .video-group summary h3 {
+    display: inline;
+  }
+
+  .video-works {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  @media (max-width: 960px) {
+    .featured-grid,
+    .video-works {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .featured-grid,
+    .video-works {
+      grid-template-columns: 1fr;
+    }
+    .video-group h3 > span {
+      display: block;
+      margin-left: 0;
+      margin-top: 4px;
+    }
+  }
 </style>

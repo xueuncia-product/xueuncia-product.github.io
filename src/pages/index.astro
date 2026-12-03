@@ -1,4 +1,461 @@
 ---
-import home from '../home.html?raw';
+import { getCollection } from 'astro:content';
+import { SECTIONS, canonicalSection } from '../sections';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const allPosts = (await getCollection('posts', (p) => !p.data.draft && !p.data.private && p.data.source !== 'sina'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const latestPosts = allPosts.slice(0, 6).map((p) => {
+  const secKey = canonicalSection(p.data.section);
+  const section = SECTIONS.find((s) => s.key === secKey);
+  const isMonthly = p.data.section === 'monthly';
+  const chars = (p.body || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length;
+  return {
+    id: p.id,
+    title: p.data.title,
+    summary: p.data.summary || '',
+    date: p.data.date.toISOString().slice(0, 10),
+    label: isMonthly ? '月结' : section?.name ?? '文章',
+    minutes: Math.max(1, Math.ceil(chars / 400)),
+  };
+});
+
+const sectionCounts = SECTIONS.map((s) => ({
+  ...s,
+  count: allPosts.filter((p) => canonicalSection(p.data.section) === s.key).length,
+}));
+
+const navItems = [
+  { key: 'ai-learning', name: 'AI 学习', href: `${base}/ai-learning/` },
+  { key: 'philosophy', name: '哲学', href: `${base}/philosophy/` },
+  { key: 'methods', name: '方法论', href: `${base}/methods/` },
+  { key: 'works', name: '作品', href: `${base}/works/` },
+  { key: 'blog', name: '博客', href: `${base}/blog/` },
+  { key: 'about', name: '关于', href: `${base}/about/` },
+];
+const v = 'redesign-20261203';
 ---
-<Fragment set:html={home} />
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>雪豹 Uncia</title>
+  <meta name="description" content="学 AI，想问题，做点东西。雪豹 Uncia 的 AI 学习笔记、工作方法论与视频作品。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="雪豹 Uncia" />
+  <meta property="og:title" content="雪豹 Uncia · 学 AI，想问题，做点东西" />
+  <meta property="og:description" content="AI 学习笔记、工作方法论与视频作品，把想法慢慢变成作品。" />
+  <meta property="og:url" content="https://xueuncia-product.github.io/" />
+  <meta property="og:image" content="https://xueuncia-product.github.io/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href={`${base}/leo_sit.webp`} type="image/webp" />
+  <link rel="stylesheet" href={`${base}/fonts/fonts.css?v=${v}`} />
+  <link rel="stylesheet" href={`${base}/themes/typography.css?v=${v}`} />
+  <link rel="stylesheet" href={`${base}/shell.css?v=${v}`} />
+  <link rel="stylesheet" href={`${base}/home-shell.css?v=${v}`} />
+  <link rel="stylesheet" href={`${base}/companion.css?v=${v}`} />
+  <script is:inline type="module" src={`${base}/site.js?v=${v}`}></script>
+  <script is:inline type="module" src={`${base}/companion.js?v=${v}`}></script>
+</head>
+<body data-page-kind="home">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="logo" href={`${base}/`} aria-label="雪豹 Uncia 首页">Uncia</a>
+      <nav class="site-links desktop-links" aria-label="主导航">
+        <ul>
+          {navItems.map((item) => (
+            <li><a href={item.href}>{item.name}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <div class="seg" id="seg" role="group" aria-label="页面主题">
+          <button type="button" data-th="sky" aria-pressed="true" title="云端 · 跟着北京时间">
+            <span aria-hidden="true">☁</span><span class="theme-label">云端</span>
+          </button>
+          <button type="button" data-th="cosmos" aria-pressed="false" title="星空太极">
+            <span aria-hidden="true">☯</span><span class="theme-label">太极</span>
+          </button>
+          <button type="button" data-th="ink" aria-pressed="false" title="水墨山水">
+            <svg class="theme-icon" aria-hidden="true" viewBox="0 0 20 20">
+              <path d="m13.5 2 4 4-8.7 8.7-4.6.6.6-4.6Z" />
+              <path d="m11.5 4 4 4M3 17l3-.3" />
+            </svg>
+            <span class="theme-label">水墨</span>
+          </button>
+        </div>
+        <details class="mobile-navigation">
+          <summary aria-label="打开网站导航">菜单</summary>
+          <nav aria-label="移动导航">
+            {navItems.map((item) => <a href={item.href}>{item.name}</a>)}
+            <a href={`${base}/contact/`}>联系</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div id="sky"></div>
+    <canvas id="stars"></canvas>
+    <div class="skyl">
+      <div class="orb" id="orb"></div>
+      <img class="layer far drift-b" src="/clouds_a.webp" alt="" data-p="6" />
+      <img class="layer back drift-a" src="/clouds_a.webp" alt="" data-p="12" />
+      <div class="layer front" data-p="22">
+        <button type="button" class="leo actor" id="leo" aria-label="和雪豹打招呼">
+          <div class="rig"><img class="on" src="/leo_sit.webp" alt="一只坐在云上的 3D 雪豹" /><img alt="" /></div>
+          <span class="glow" aria-hidden="true"></span>
+          <span class="bubble" id="bubble"></span>
+        </button>
+        <img class="cl" src="/clouds_b.webp" alt="" />
+      </div>
+    </div>
+    <svg class="sky-tech" viewBox="0 0 1440 660" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width=".8">
+        <path d="M360 0v80l72 72h290l72-72h260M1440 160h-150l-64 64h-95M65 0v150l70 70h170" />
+        <circle cx="995" cy="104" r="35" />
+        <circle cx="995" cy="104" r="52" stroke-dasharray="2 12" />
+      </g>
+      <g fill="currentColor">
+        <circle cx="305" cy="220" r="3" />
+        <circle cx="1131" cy="224" r="3" />
+      </g>
+    </svg>
+    <div class="cosmosl">
+      <div class="halo"></div>
+      <div class="tilt"><div class="disc"><canvas id="gal"></canvas></div></div>
+      <img class="ridge" src="/ridge.webp" alt="" />
+      <button type="button" class="leo-c actor" id="leoC" aria-label="和雪豹打招呼">
+        <div class="rig"><img class="on" src="/leo_sit.webp" alt="仰望星空太极的小雪豹" /><img alt="" /></div>
+      </button>
+    </div>
+    <div class="inkl">
+      <img class="ink-landscape" src="/ink/landscape.png" alt="" loading="lazy" decoding="async" />
+      <button type="button" class="ink-leopard" id="leoInk" aria-label="和水墨雪豹打招呼">
+        <div class="rig"><img class="on" src="/ink/leopard.png" alt="坐在水墨山水岸边的小雪豹" /><img alt="" /></div>
+      </button>
+    </div>
+    <div class="fade"></div>
+
+    <div class="hero-content wrap">
+      <div class="intro">
+        <small class="hero-kicker">雪豹 · UNCIA</small>
+        <h1>学 AI，想问题，<br />做点东西。</h1>
+        <p class="hero-description">AI 学习笔记、工作方法论与视频作品，把想法慢慢变成作品。</p>
+        <div class="cta">
+          <a class="btn primary" href={`${base}/ai-learning/`}>从 AI 学习开始 →</a>
+          <a class="btn ghost" href={`${base}/works/`}>浏览全部作品</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap home-main">
+    <div class="home-grid">
+      <div class="home-primary">
+        <section class="home-section" aria-labelledby="latest-heading">
+          <div class="home-section-head">
+            <h2 id="latest-heading">精选与最新写作</h2>
+            <a href={`${base}/blog/`}>进入全部博客 →</a>
+          </div>
+          <ul class="editorial-list">
+            {latestPosts.map((post) => (
+              <li>
+                <a class="editorial-row" href={`${base}/p/${post.id}/`}>
+                  <time class="editorial-date" datetime={post.date}>{post.date}</time>
+                  <span class="editorial-badge">{post.label}</span>
+                  <div class="editorial-main">
+                    <span class="editorial-title">{post.title}</span>
+                    {post.summary && <span class="editorial-summary">{post.summary}</span>}
+                  </div>
+                  <span class="editorial-right">
+                    <span>{post.minutes} min</span>
+                    <span class="editorial-arrow" aria-hidden="true">→</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="home-section" aria-labelledby="start-heading">
+          <div class="home-section-head">
+            <h2 id="start-heading">从这里入门</h2>
+            <a href={`${base}/ai-learning/`}>AI 学习专栏 →</a>
+          </div>
+          <div class="starter-cards">
+            <a class="showcase-card" href={`${base}/p/ai-start/`}>
+              <span class="eyebrow">№ 01 · 入门公开版</span>
+              <h3>AI 入门：从聊天走向共创</h3>
+              <p>从已有材料出发，拆问题、做初稿，再用判断和验收把协作接起来。</p>
+              <span class="text-link">阅读全文 →</span>
+            </a>
+            <a class="showcase-card" href={`${base}/p/ai-workflows/`}>
+              <span class="eyebrow">№ 02 · 进阶工作流</span>
+              <h3>AI 进阶：连成工作流</h3>
+              <p>画图、纪要、数据与自动化：六种工作流都从输入和完成条件开始。</p>
+              <span class="text-link">阅读全文 →</span>
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <aside class="home-sidebar">
+        <section class="home-section" aria-labelledby="works-heading">
+          <div class="home-section-head">
+            <h2 id="works-heading">做出来的东西</h2>
+            <a href={`${base}/works/`}>全部作品 →</a>
+          </div>
+          <div class="home-works-stack">
+            <a class="showcase-card home-work-card" href={`${base}/multi-agent/`}>
+              <div class="work-thumb work-thumb-agent" aria-hidden="true">
+                <span class="thumb-tag">FLOW · 1 + 4</span>
+                <strong>多 Agent 协作</strong>
+              </div>
+              <span class="eyebrow">互动演示</span>
+              <h3>多 Agent 协作架构</h3>
+              <p>飞书入口、主 Agent 规划与四分支并行执行的动态拆解，点击节点查看边界。</p>
+              <span class="text-link">打开互动展示 →</span>
+            </a>
+
+            <a class="showcase-card home-work-card" href={`${base}/new-zealand/#films`}>
+              <div class="work-thumb work-thumb-photo">
+                <img src={`${base}/media/new-zealand/fjord-original-sound.jpg`} alt="新西兰南岛峡湾原声短片封面" loading="lazy" decoding="async" />
+              </div>
+              <span class="eyebrow">旅行影像 &amp; 路线</span>
+              <h3>新西兰南岛 · 九天自驾</h3>
+              <p>两段峡湾瀑布原声实拍短片、城市路线与行程手记工具。</p>
+              <span class="text-link">查看影像与路线 →</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="home-section" aria-labelledby="topics-heading">
+          <h3 class="sidebar-label" id="topics-heading">按主题浏览</h3>
+          <ul class="topic-index">
+            {sectionCounts.map((s) => (
+              <li>
+                <a href={`${base}/${s.key}/`}>
+                  <span>{s.name}</span>
+                  <small>{s.count > 0 ? `${s.count} 篇` : '专栏'}</small>
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href={`${base}/old-days/`}>
+                <span>旧时光归档</span>
+                <small>历史文库 →</small>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="home-section">
+          <h3 class="sidebar-label">别处与联系</h3>
+          <ul class="topic-index">
+            <li><a href={`${base}/contact/`}><span>微信联系</span><small>扫码交流 →</small></a></li>
+            <li><a href="https://github.com/xueuncia-product" target="_blank" rel="noopener noreferrer"><span>GitHub</span><small>@xueuncia-product ↗</small></a></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>© {new Date().getFullYear()} 雪豹 Uncia</span>
+    <nav aria-label="页脚导航">
+      <a href={`${base}/contact/`}>微信联系</a>
+      <a href="https://github.com/xueuncia-product" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href={`${base}/about/#fonts`}>字体声明</a>
+      <button type="button" data-back-to-top>回到顶部 ↑</button>
+    </nav>
+  </footer>
+
+  <script is:inline>
+    const bj = () => {
+      const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Shanghai' }));
+      return d.getHours() + d.getMinutes() / 60;
+    };
+    const q = new URLSearchParams(location.search).get('t');
+    let hour = q !== null ? +q : bj();
+    const SKY = {
+      dawn: ['#f4c4a6', '#d6e6f2'],
+      day: ['#94c6ee', '#e6f2fb'],
+      dusk: ['#f0a07c', '#f6d9c0'],
+      night: ['#0b1730', '#2b406c'],
+    };
+    const sky = document.getElementById('sky');
+    const orb = document.getElementById('orb');
+
+    function paint() {
+      const h = hour;
+      const night = h < 5.5 || h >= 19.5;
+      const ph = night ? 'night' : h < 8 ? 'dawn' : h < 16.5 ? 'day' : 'dusk';
+      const dark = theme === 'cosmos' || (theme === 'sky' && night);
+      document.documentElement.classList.toggle('night', dark);
+      document.documentElement.classList.toggle('cosmos', theme === 'cosmos');
+      document.documentElement.classList.toggle('ink', theme === 'ink');
+      document.body.classList.toggle('night', dark);
+      document.body.classList.toggle('cosmos', theme === 'cosmos');
+      document.body.classList.toggle('ink', theme === 'ink');
+      document.querySelectorAll('#seg button').forEach((b) => {
+        b.classList.toggle('on', b.dataset.th === theme);
+        b.setAttribute('aria-pressed', String(b.dataset.th === theme));
+      });
+      sky.style.background = `linear-gradient(${SKY[ph][0]}, ${SKY[ph][1]} 75%)`;
+      const t = night ? (((h + 24 - 19.5) % 24) / 10) : (h - 5.5) / 14;
+      orb.className = 'orb ' + (night ? 'moon' : 'sun');
+      orb.style.left = (16 + t * 52) + '%';
+      orb.style.top = (20 + (1 - Math.sin(Math.PI * Math.min(Math.max(t, 0), 1))) * 22) + '%';
+      const hh = Math.floor(h);
+      const mm = String(Math.round((h - hh) * 60)).padStart(2, '0');
+      const bubble = document.getElementById('bubble');
+      if (bubble) bubble.textContent = `北京 ${hh}:${mm} · ` + (night ? '还在加班' : ph === 'day' ? '晒太阳中' : '看日落');
+    }
+
+    let theme = 'sky';
+    try { theme = localStorage.getItem('theme') || theme; } catch {}
+    const themes = ['sky', 'cosmos', 'ink'];
+    const queryTheme = new URLSearchParams(location.search).get('theme');
+    if (themes.includes(queryTheme)) theme = queryTheme;
+    if (!themes.includes(theme)) theme = 'sky';
+    try { localStorage.setItem('theme', theme); } catch {}
+    paint();
+    setInterval(() => { if (q === null) { hour = bj(); paint(); } }, 60000);
+    document.querySelectorAll('#seg button').forEach((b) => {
+      b.onclick = () => {
+        theme = b.dataset.th;
+        try { localStorage.setItem('theme', theme); } catch {}
+        paint();
+        syncActorScene();
+      };
+    });
+
+    const cv = document.getElementById('stars');
+    const cx = cv.getContext('2d');
+    let S = [];
+    let meteor = null;
+    const quietMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const stars = () => {
+      cv.width = cv.offsetWidth;
+      cv.height = cv.offsetHeight;
+      S = Array.from({ length: 240 }, () => ({
+        x: Math.random() * cv.width,
+        y: Math.random() * cv.height * 0.78,
+        r: Math.random() * 1.3 + 0.2,
+        a: Math.random() * 0.7 + 0.3,
+        f: Math.random() * 2 + 0.5,
+        p: Math.random() * 7,
+      }));
+    };
+    stars();
+    addEventListener('resize', stars);
+    (function twinkle(t) {
+      if (!document.body.classList.contains('night') || document.hidden) {
+        requestAnimationFrame(twinkle);
+        return;
+      }
+      if (quietMotion.matches) t = 0;
+      cx.clearRect(0, 0, cv.width, cv.height);
+      cx.fillStyle = '#fff';
+      for (const s of S) {
+        cx.globalAlpha = s.a * (0.55 + 0.45 * Math.sin(t / 1000 * s.f + s.p));
+        cx.beginPath();
+        cx.arc(s.x, s.y, s.r, 0, 7);
+        cx.fill();
+      }
+      if (theme === 'cosmos' && !quietMotion.matches) {
+        if (!meteor && Math.random() < 0.004) {
+          meteor = { x: Math.random() * cv.width * 0.8 + cv.width * 0.2, y: Math.random() * cv.height * 0.3, l: 0 };
+        }
+        if (meteor) {
+          meteor.l += 14;
+          const g = cx.createLinearGradient(meteor.x, meteor.y, meteor.x - meteor.l, meteor.y + meteor.l * 0.45);
+          g.addColorStop(0, 'rgba(255,255,255,.9)');
+          g.addColorStop(1, 'rgba(255,255,255,0)');
+          cx.globalAlpha = 1;
+          cx.strokeStyle = g;
+          cx.lineWidth = 1.4;
+          cx.beginPath();
+          cx.moveTo(meteor.x, meteor.y);
+          cx.lineTo(meteor.x - meteor.l, meteor.y + meteor.l * 0.45);
+          cx.stroke();
+          meteor.x -= 6;
+          meteor.y += 2.7;
+          if (meteor.l > 260) meteor = null;
+        }
+      }
+      requestAnimationFrame(twinkle);
+    })(0);
+
+    const SEQUENCE = ['leo_sit', 'leo_look', 'leo_groom', 'leo_yawn', 'leo_lie', 'leo_stretch'];
+    const DWELL = { leo_sit: 3200, leo_look: 4200, leo_groom: 5000, leo_yawn: 3000, leo_lie: 8000, leo_stretch: 3500 };
+    const images = new Map(SEQUENCE.map((name) => { const image = new Image(); image.src = '/' + name + '.webp'; return [name, image]; }));
+    const leo = document.getElementById('leo');
+    const leoC = document.getElementById('leoC');
+    const leoInk = document.getElementById('leoInk');
+    const inkImages = new Map(['ink_sit', 'ink_groom'].map((name, index) => {
+      const image = new Image();
+      image.src = index ? '/ink/leopard-groom.png' : '/ink/leopard.png';
+      return [name, image];
+    }));
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const activeScene = () => theme === 'ink' ? 'ink' : theme === 'cosmos' ? 'cosmos' : (hour < 5.5 || hour >= 19.5) ? 'night' : 'day';
+    let scene = activeScene(), poseIndex = 0, timer, transition = 0;
+
+    async function showPose(name) {
+      const version = ++transition;
+      const el = scene === 'ink' ? leoInk : scene === 'cosmos' ? leoC : leo;
+      const image = scene === 'ink' ? inkImages.get(name) : images.get(name);
+      try { await image.decode(); } catch { return; }
+      if (version !== transition) return;
+      const rig = el.querySelector('.rig');
+      const current = rig.querySelector('img.on');
+      el.dataset.pose = name;
+      if (current.src === image.src) return;
+      const next = [...rig.querySelectorAll('img')].find((img) => img !== current);
+      next.src = image.src;
+      next.classList.add('on');
+      current.classList.remove('on');
+    }
+
+    function nextPose(index) {
+      clearTimeout(timer);
+      poseIndex = index % SEQUENCE.length;
+      if (scene === 'ink') {
+        poseIndex = index % 2;
+        showPose(poseIndex ? 'ink_groom' : 'ink_sit');
+        if (!reducedMotion.matches) timer = setTimeout(() => nextPose(poseIndex + 1), poseIndex ? 4200 : 3200);
+        return;
+      }
+      showPose(SEQUENCE[poseIndex]);
+      if (!reducedMotion.matches) timer = setTimeout(() => nextPose(poseIndex + 1), DWELL[SEQUENCE[poseIndex]]);
+    }
+    nextPose(0);
+    function syncActorScene() { const next = activeScene(); if (next !== scene) { scene = next; nextPose(0); } }
+    setInterval(syncActorScene, 1000);
+    [leo, leoC, leoInk].forEach((el) => { el.onclick = () => { if (!reducedMotion.matches) nextPose(poseIndex + 1); }; });
+    reducedMotion.addEventListener('change', () => nextPose(0));
+
+    const layers = [...document.querySelectorAll('[data-p]')];
+    addEventListener('mousemove', (e) => {
+      if (reducedMotion.matches || theme === 'ink') return;
+      const mx = e.clientX / innerWidth - 0.5;
+      const my = e.clientY / innerHeight - 0.5;
+      layers.forEach((l) => {
+        const p = +l.dataset.p;
+        const flip = l.classList.contains('far') ? ' scaleX(-1)' : '';
+        l.style.transform = `translate(${-mx * p}px, ${-my * p * 0.4}px)` + flip;
+      });
+    });
+  </script>
+  <script is:inline type="module">
+    import { mountStarfield } from '/starfield.js';
+    const gal = document.getElementById('gal');
+    if (gal) mountStarfield(gal);
+  </script>
+</body>
+</html>
