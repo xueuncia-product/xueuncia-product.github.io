@@ -74,7 +74,7 @@ html.ink .theme-switch button[aria-pressed=true] { background: var(--blue); }
   .article-list li { grid-template-columns: 1fr; gap: 9px; padding: 22px 0; }.article-list a { font-size: 21px; }
   .showcase-feature { padding: 22px; }.showcase-feature h2 { font-size: 23px; }
   .prose { font-size: 17px; }.public-article { margin-top: 32px; }.article-heading { margin-top: 26px; padding-bottom: 22px; }.prose .article-lead { font-size: 17px; }.prose h2 { font-size: 25px; }.prose h3 { font-size: 21px; }
-  .prose table { -webkit-overflow-scrolling: touch; font-size: .8em; overflow-wrap: normal; }.prose th, .prose td { padding: 8px 10px; }.prose th { white-space: nowrap; }
+  .prose table { -webkit-overflow-scrolling: touch; font-size: .8em; overflow-wrap: normal; max-width: none; width: calc(100% + 24px); margin-left: -12px; margin-right: -12px; }.prose th, .prose td { padding: 7px 9px; }.prose th { white-space: nowrap; }
   .prose img { margin: 22px auto; border-radius: 8px; }.prose blockquote { margin: 22px 0; padding-left: 16px; }
   .prose ul, .prose ol { padding-left: 1.25em; }.prose li { margin: .5em 0; }
   .footer { margin-top: 64px; }
