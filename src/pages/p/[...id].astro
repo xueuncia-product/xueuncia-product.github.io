@@ -21,9 +21,17 @@ const allPublic = (await getCollection('posts', (item) => !item.data.draft && !i
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 const sameSection = allPublic.filter((item) => canonicalSection(item.data.section) === sectionKey);
-const related = sameSection.filter((item) => item.id !== p.id).slice(0, 3);
+const seriesPosts = p.data.series
+  ? allPublic
+      .filter((item) => item.data.series === p.data.series)
+      .sort((a, b) => (a.data.seriesOrder ?? 999) - (b.data.seriesOrder ?? 999))
+  : [];
+const idxInSeries = seriesPosts.findIndex((item) => item.id === p.id);
+const prevInSeries = idxInSeries > 0 ? seriesPosts[idxInSeries - 1] : null;
+const nextInSeries = idxInSeries >= 0 && idxInSeries + 1 < seriesPosts.length ? seriesPosts[idxInSeries + 1] : null;
+const related = (seriesPosts.length > 1 ? seriesPosts : sameSection).filter((item) => item.id !== p.id).slice(0, 3);
 const idxInAll = allPublic.findIndex((item) => item.id === p.id);
-const nextPost = idxInAll >= 0 && idxInAll + 1 < allPublic.length ? allPublic[idxInAll + 1] : null;
+const nextPost = nextInSeries ?? (idxInAll >= 0 && idxInAll + 1 < allPublic.length ? allPublic[idxInAll + 1] : null);
 
 const plainChars = (p.body || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length;
 const minutes = Math.max(1, Math.ceil(plainChars / 400));
@@ -57,6 +65,13 @@ const hasAside = toc.length > 0 || related.length > 0;
           </div>
         </div>
         <h1>{p.data.title}</h1>
+        {p.data.series && (
+          <p class="article-series-pill">
+            <a href={`${base}/series/ai-thinking/`}>
+              合集：{p.data.series} · {p.data.seriesOrder === 0 ? '先导篇' : `第 ${String(p.data.seriesOrder ?? 1).padStart(2, '0')} 期`}（共 {seriesPosts.length} 期）→
+            </a>
+          </p>
+        )}
         {p.data.summary && <p class="article-lead">{p.data.summary}</p>}
         {toc.length > 0 && (
           <details class="mobile-article-toc">
@@ -73,9 +88,12 @@ const hasAside = toc.length > 0 || related.length > 0;
       <Content />
 
       <nav class="article-end" aria-label="文章延伸导航">
-        <a href={sectionLink}>← 回{s.name}</a>
+        <a href={p.data.series ? `${base}/series/ai-thinking/` : sectionLink}>
+          {p.data.series ? `← 回合集：${p.data.series}` : `← 回${s.name}`}
+        </a>
         <div class="article-end-links">
-          {nextPost && <a href={`${base}/p/${nextPost.id}/`}>下一篇：{nextPost.data.title} →</a>}
+          {prevInSeries && <a href={`${base}/p/${prevInSeries.id}/`}>← 上一期：{prevInSeries.data.title}</a>}
+          {nextPost && <a href={`${base}/p/${nextPost.id}/`}>{nextInSeries ? '下一期' : '下一篇'}：{nextPost.data.title} →</a>}
           <a href={`${base}/blog/`}>全部博客</a>
         </div>
       </nav>
@@ -112,3 +130,26 @@ const hasAside = toc.length > 0 || related.length > 0;
     )}
   </div>
 </Base>
+
+<style>
+  .article-series-pill {
+    margin: 12px 0 0;
+  }
+
+  .article-series-pill a {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--blue);
+    font: 500 13px/1.4 var(--ui-font);
+    text-decoration: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .article-series-pill a:hover {
+    border-color: var(--blue);
+  }
+</style>

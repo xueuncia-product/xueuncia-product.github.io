@@ -57,6 +57,7 @@ const siteVideos = [
 ];
 
 const totalVideos = bilibiliWorks.length + siteVideos.length;
+const aiThinkingCount = (await getCollection('posts', (p) => !p.data.draft && !p.data.private && p.data.series === 'AI 时代思考')).length;
 const readingMinutes = (body?: string) => Math.max(1, Math.ceil((body || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length / 400));
 ---
 <Base title={s.name} description={s.desc} active={s.key}>
@@ -173,6 +174,16 @@ const readingMinutes = (body?: string) => Math.max(1, Math.ceil((body || '').rep
           </div>
         </div>
       )}
+      {s.key === 'philosophy' && aiThinkingCount > 0 && (
+        <a class="series-banner" href={`${base}/series/ai-thinking/`}>
+          <div>
+            <small class="eyebrow">SERIES · 持续更新</small>
+            <h2>合集：AI 时代思考（{aiThinkingCount} 期）</h2>
+            <p>收录每期视频的完整逐字稿，以及从初始直觉、苏格拉底对抗到定稿的讨论演进过程。</p>
+          </div>
+          <span class="text-link">进入合集 →</span>
+        </a>
+      )}
       <ul class="editorial-list">
         {articles.map((p) => {
           const dateStr = p.data.date.toISOString().slice(0, 10);
@@ -227,6 +238,47 @@ const readingMinutes = (body?: string) => Math.max(1, Math.ceil((body || '').rep
   .works-jump a span {
     font: 500 11px/1 var(--mono);
     color: var(--mute);
+  }
+
+  .series-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+
+  .series-banner:hover {
+    border-color: var(--blue);
+    transform: translateY(-1px);
+  }
+
+  .series-banner h2 {
+    margin: 6px 0 6px;
+    font-family: var(--display-font);
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .series-banner p {
+    margin: 0;
+    color: var(--mute);
+    font: 400 14px/1.65 var(--body-font);
+  }
+
+  @media (max-width: 720px) {
+    .series-banner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
   }
 
   .works-section {
