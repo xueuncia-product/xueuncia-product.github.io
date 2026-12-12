@@ -1,0 +1,156 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const seriesName = 'Vibe 知识大赏';
+const episodes = (await getCollection(
+  'posts',
+  (p) => !p.data.draft && !p.data.private && p.data.series === seriesName
+)).sort((a, b) => (a.data.seriesOrder ?? 999) - (b.data.seriesOrder ?? 999));
+
+const readingMinutes = (body?: string) =>
+  Math.max(1, Math.ceil((body || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length / 400));
+
+const episodeLabel = (order?: number) => {
+  if (order === 0) return '先导篇 · EP00';
+  if (typeof order === 'number') return `第 ${String(order).padStart(2, '0')} 期 · EP${String(order).padStart(2, '0')}`;
+  return '收录';
+};
+---
+
+<Base
+  title={`合集：${seriesName}`}
+  description="把一个问题做成一段动画。收录雪豹 Uncia 的科普短片、创作手记与逐字稿。"
+  active="works"
+>
+  <header class="page-header">
+    <nav class="inline-crumb" aria-label="页面位置">
+      <a href={`${base}/`}>首页</a>
+      <span aria-hidden="true">/</span>
+      <a href={`${base}/works/`}>作品展示</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">合集 · {seriesName}</span>
+    </nav>
+    <div class="page-header-top">
+      <div>
+        <small class="eyebrow">SERIES · VIBE KNOWLEDGE</small>
+        <h1>{seriesName}</h1>
+        <p>如果把一个算式画出来，它会长成什么样？从一个小问题出发，看动画，也读读镜头背后的故事。</p>
+      </div>
+      <span class="page-header-stat">已收录 {episodes.length} 期</span>
+    </div>
+  </header>
+
+  <section class="series-list" aria-label="合集目录">
+    {episodes.map((ep) => {
+      const dateStr = ep.data.date.toISOString().slice(0, 10);
+      return (
+        <a class="series-card" href={`${base}/p/${ep.id}/`}>
+          {ep.data.cover && (
+            <div class="series-cover">
+              <img src={`${base}${ep.data.cover}`} alt={ep.data.title} loading="lazy" decoding="async" />
+            </div>
+          )}
+          <div class="series-body">
+            <div class="series-meta">
+              <span class="series-ep">{episodeLabel(ep.data.seriesOrder)}</span>
+              <time datetime={ep.data.date.toISOString()}>{dateStr}</time>
+              <span aria-hidden="true">·</span>
+              <span>约 {readingMinutes(ep.body)} 分钟阅读</span>
+            </div>
+            <h2>{ep.data.title}</h2>
+            {ep.data.summary && <p>{ep.data.summary}</p>}
+            <span class="text-link">阅读创作手记与完整逐字稿 →</span>
+          </div>
+        </a>
+      );
+    })}
+  </section>
+</Base>
+
+<style>
+  .series-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 12px;
+  }
+
+  .series-card {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+
+  .series-card:hover {
+    border-color: var(--blue);
+    transform: translateY(-2px);
+  }
+
+  .series-cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .series-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .series-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font: 500 12.5px/1.4 var(--ui-font);
+    color: var(--mute);
+    margin-bottom: 8px;
+  }
+
+  .series-ep {
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 11.5px;
+  }
+
+  .series-body h2 {
+    margin: 0 0 10px;
+    font-family: var(--display-font);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.38;
+    color: var(--ink);
+  }
+
+  .series-body p {
+    margin: 0 0 14px;
+    font: 400 14.5px/1.7 var(--body-font);
+    color: var(--mute);
+  }
+
+  @media (max-width: 780px) {
+    .series-card {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 16px;
+    }
+  }
+</style>

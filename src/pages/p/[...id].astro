@@ -21,6 +21,8 @@ const allPublic = (await getCollection('posts', (item) => !item.data.draft && !i
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 const sameSection = allPublic.filter((item) => canonicalSection(item.data.section) === sectionKey);
+const isVibe = p.data.series === 'Vibe 知识大赏';
+const seriesHref = `${base}/series/${isVibe ? 'vibe-knowledge' : 'ai-thinking'}/`;
 const seriesPosts = p.data.series
   ? allPublic
       .filter((item) => item.data.series === p.data.series)
@@ -67,8 +69,8 @@ const hasAside = toc.length > 0 || related.length > 0;
         <h1>{p.data.title}</h1>
         {p.data.series && (
           <p class="article-series-pill">
-            <a href={`${base}/series/ai-thinking/`}>
-              合集：{p.data.series} · {p.data.seriesOrder === 0 ? '先导篇' : `第 ${String(p.data.seriesOrder ?? 1).padStart(2, '0')} 期`}（共 {seriesPosts.length} 期）→
+            <a href={seriesHref}>
+              合集：{p.data.series} · {p.data.seriesOrder === 0 ? '先导篇' : `第 ${String(p.data.seriesOrder ?? 1).padStart(2, '0')} 期`}{isVibe ? '' : `（共 ${seriesPosts.length} 期）`} →
             </a>
           </p>
         )}
@@ -88,7 +90,7 @@ const hasAside = toc.length > 0 || related.length > 0;
       <Content />
 
       <nav class="article-end" aria-label="文章延伸导航">
-        <a href={p.data.series ? `${base}/series/ai-thinking/` : sectionLink}>
+        <a href={p.data.series ? seriesHref : sectionLink}>
           {p.data.series ? `← 回合集：${p.data.series}` : `← 回${s.name}`}
         </a>
         <div class="article-end-links">
