@@ -22,7 +22,9 @@ const allPublic = (await getCollection('posts', (item) => !item.data.draft && !i
 
 const sameSection = allPublic.filter((item) => canonicalSection(item.data.section) === sectionKey);
 const isVibe = p.data.series === 'Vibe 知识大赏';
-const seriesHref = `${base}/series/${isVibe ? 'vibe-knowledge' : 'ai-thinking'}/`;
+const isAiLab = p.data.series === 'AI 创作实验室';
+const seriesSlug = isAiLab ? 'ai-lab' : isVibe ? 'vibe-knowledge' : 'ai-thinking';
+const seriesHref = `${base}/series/${seriesSlug}/`;
 const seriesPosts = p.data.series
   ? allPublic
       .filter((item) => item.data.series === p.data.series)
@@ -70,7 +72,7 @@ const hasAside = toc.length > 0 || related.length > 0;
         {p.data.series && (
           <p class="article-series-pill">
             <a href={seriesHref}>
-              合集：{p.data.series} · {p.data.seriesOrder === 0 ? '先导篇' : `第 ${String(p.data.seriesOrder ?? 1).padStart(2, '0')} 期`}{isVibe ? '' : `（共 ${seriesPosts.length} 期）`} →
+              合集：{p.data.series} · {p.data.seriesOrder === 0 ? '先导篇' : `第 ${String(p.data.seriesOrder ?? 1).padStart(2, '0')} 期`}{isVibe || isAiLab ? '' : `（共 ${seriesPosts.length} 期）`} →
             </a>
           </p>
         )}

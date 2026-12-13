@@ -184,6 +184,16 @@ const readingMinutes = (body?: string) => Math.max(1, Math.ceil((body || '').rep
           <span class="text-link">进入合集 →</span>
         </a>
       )}
+      {s.key === 'ai-learning' && articles.some((p) => p.data.series === 'AI 创作实验室') && (
+        <a class="series-banner" href={`${base}/series/ai-lab/`}>
+          <div>
+            <small class="eyebrow">SERIES · 工作与创作</small>
+            <h2>AI 创作实验室</h2>
+            <p>看我怎么用 AI 做产品、写程序、拍视频。</p>
+          </div>
+          <span class="text-link">进入合集 →</span>
+        </a>
+      )}
       {s.key === 'philosophy' && aiThinkingCount > 0 && (
         <a class="series-banner" href={`${base}/series/ai-thinking/`}>
           <div>
