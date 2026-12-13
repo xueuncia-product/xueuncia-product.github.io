@@ -60,7 +60,7 @@ const episodeLabel = (order?: number) => {
             </div>
             <h2>{ep.data.title}</h2>
             {ep.data.summary && <p>{ep.data.summary}</p>}
-            <span class="text-link">阅读创作手记与完整逐字稿 →</span>
+            <span class="text-link">{ep.id === 'ai-lab-ep06-wuji' ? '看短片与创作手记 →' : '阅读创作手记与完整逐字稿 →'}</span>
           </div>
         </a>
       );

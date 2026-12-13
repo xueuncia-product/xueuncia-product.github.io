@@ -97,7 +97,7 @@ const hasAside = toc.length > 0 || related.length > 0;
         </a>
         <div class="article-end-links">
           {prevInSeries && <a href={`${base}/p/${prevInSeries.id}/`}>← 上一期：{prevInSeries.data.title}</a>}
-          {nextPost && <a href={`${base}/p/${nextPost.id}/`}>{nextInSeries ? '下一期' : '下一篇'}：{nextPost.data.title} →</a>}
+          {nextPost && (!isAiLab || nextPost.id !== prevInSeries?.id) && <a href={`${base}/p/${nextPost.id}/`}>{nextInSeries ? '下一期' : '下一篇'}：{nextPost.data.title} →</a>}
           <a href={`${base}/blog/`}>全部博客</a>
         </div>
       </nav>
