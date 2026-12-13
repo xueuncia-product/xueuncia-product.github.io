@@ -1,0 +1,173 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const voicePosts = (await getCollection(
+  'posts',
+  (p) => !p.data.draft && !p.data.private && p.data.source !== 'sina' && p.data.section === 'voice'
+)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const items = voicePosts.map((p) => {
+  const chars = (p.body || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length;
+  const minutes = Math.max(1, Math.ceil(chars / 400));
+  return {
+    id: p.id,
+    title: p.data.title,
+    date: p.data.date.toISOString().slice(0, 10),
+    summary: p.data.summary || '',
+    audioDuration: p.data.audioDuration || '',
+    topics: p.data.topics || [],
+    minutes,
+  };
+});
+---
+
+<Base
+  title="每日口播"
+  description="雪豹 Uncia 的每日即兴思想录音：公开原声、精编观点整理与完整口播逐字稿。"
+  active="voice"
+>
+  <header class="page-header">
+    <nav class="inline-crumb" aria-label="页面位置">
+      <a href={`${base}/`}>首页</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">每日口播</span>
+    </nav>
+    <div class="page-header-top">
+      <div>
+        <small class="eyebrow">DAILY VOICE NOTES</small>
+        <h1>每日口播</h1>
+        <p>每天对着一份话题清单，即兴录一段纯口播。每期保留公开版原声、结构化观点整理，以及自然断句的完整逐字稿。</p>
+      </div>
+      <span class="page-header-stat" data-voice-count>共 {items.length} 期录音</span>
+    </div>
+  </header>
+
+  <div class="voice-toolbar">
+    <label class="voice-search">
+      <span class="sr-only">搜索口播标题、摘要或话题</span>
+      <input type="search" data-voice-search placeholder="搜索标题、话题或关键词…" />
+    </label>
+    <a class="voice-pill-link" href={`${base}/blog/`}>全部文章 →</a>
+  </div>
+
+  <ul class="editorial-list voice-list">
+    {items.map((item) => (
+      <li data-search={`${item.title} ${item.summary} ${item.topics.join(' ')} ${item.date}`.toLocaleLowerCase()}>
+        <a class="editorial-row" href={`${base}/p/${item.id}/`}>
+          <time class="editorial-date" datetime={item.date}>{item.date}</time>
+          <span class="editorial-badge">{item.audioDuration || '音频'}</span>
+          <div class="editorial-main">
+            <span class="editorial-title">{item.title}</span>
+            {item.summary && <span class="editorial-summary">{item.summary}</span>}
+            {item.topics.length > 0 && (
+              <span class="voice-row-tags">
+                {item.topics.map((t) => <span>#{t}</span>)}
+              </span>
+            )}
+          </div>
+          <span class="editorial-right">
+            <span>{item.minutes} min</span>
+            <span class="editorial-arrow" aria-hidden="true">→</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="empty-state" data-voice-empty hidden>没有找到匹配的口播记录，换个关键词试试。</p>
+</Base>
+
+<style>
+  .voice-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    margin-bottom: 14px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .voice-search input {
+    width: 280px;
+    max-width: 100%;
+    padding: 7px 13px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font: 400 13.5px/1.5 var(--ui-font);
+  }
+
+  .voice-search input::placeholder {
+    color: var(--mute);
+  }
+
+  .voice-pill-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--blue);
+    font: 500 13px/1.4 var(--ui-font);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .voice-pill-link:hover {
+    border-color: var(--blue);
+  }
+
+  .voice-row-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+    font: 400 12px/1.4 var(--mono);
+    color: var(--mute);
+  }
+
+  .voice-list li[hidden] {
+    display: none;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .voice-search {
+      flex: 1;
+    }
+    .voice-search input {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-voice-search]');
+  const rows = Array.from(document.querySelectorAll<HTMLLIElement>('.voice-list li'));
+  const countEl = document.querySelector<HTMLElement>('[data-voice-count]');
+  const emptyEl = document.querySelector<HTMLElement>('[data-voice-empty]');
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLocaleLowerCase();
+    let visible = 0;
+    rows.forEach((row) => {
+      const show = !q || (row.dataset.search || '').includes(q);
+      row.hidden = !show;
+      if (show) visible++;
+    });
+    if (countEl) countEl.textContent = q ? `显示 ${visible} / ${rows.length} 期` : `共 ${rows.length} 期录音`;
+    if (emptyEl) emptyEl.hidden = visible > 0;
+  });
+</script>

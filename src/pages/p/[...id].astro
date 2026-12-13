@@ -12,7 +12,10 @@ export async function getStaticPaths() {
 const { p } = Astro.props;
 const { Content, headings } = await render(p);
 const sectionKey = canonicalSection(p.data.section);
-const s = SECTIONS.find((section) => section.key === sectionKey)
+const isVoice = p.data.section === 'voice';
+const s = isVoice
+  ? { key: 'voice', name: '每日口播', en: 'Daily Voice', desc: '每天一段即兴口播：公开音频、精编观点与完整逐字稿。', color: 'var(--accent-philosophy)' }
+  : SECTIONS.find((section) => section.key === sectionKey)
   ?? { key: 'blog', name: '博客', en: 'Blog', desc: '文章与月结，按时间排在一起。', color: 'var(--accent-ai)' };
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
@@ -42,6 +45,8 @@ const minutes = Math.max(1, Math.ceil(plainChars / 400));
 const dateStr = p.data.date.toISOString().slice(0, 10);
 const sectionLink = s.key === 'blog'
   ? `${base}/blog/`
+  : s.key === 'voice'
+  ? `${base}/voice/`
   : `${base}/${s.key}/${['jian-zhouqi', 'moon-ink-mv', 'cijiumen-mv'].includes(p.id) ? '#videos' : ''}`;
 const hasAside = toc.length > 0 || related.length > 0;
 ---
@@ -77,6 +82,37 @@ const hasAside = toc.length > 0 || related.length > 0;
           </p>
         )}
         {p.data.summary && <p class="article-lead">{p.data.summary}</p>}
+        {p.data.topics && p.data.topics.length > 0 && (
+          <div class="voice-topics" aria-label="本期话题">
+            {p.data.topics.map((topic) => <span class="voice-topic-tag">#{topic}</span>)}
+          </div>
+        )}
+        {p.data.audioUrl && (
+          <section class="voice-player-card" aria-label="本期口播音频">
+            <div class="voice-player-head">
+              <div class="voice-player-meta">
+                <span class="voice-badge">原声口播</span>
+                {p.data.audioDuration && <span class="voice-duration">{p.data.audioDuration}</span>}
+              </div>
+              <div class="voice-speed-group" role="group" aria-label="播放倍速">
+                {[1, 1.25, 1.5, 2].map((rate) => (
+                  <button type="button" data-audio-rate={String(rate)} aria-pressed={rate === 1 ? 'true' : 'false'}>
+                    {rate}x
+                  </button>
+                ))}
+              </div>
+            </div>
+            <audio controls preload="metadata" data-voice-audio>
+              <source src={p.data.audioUrl} type="audio/mp4" />
+              你的浏览器不支持音频播放，可<a href={p.data.audioUrl} target="_blank" rel="noopener noreferrer">直接下载音频</a>。
+            </audio>
+            {p.data.audioNote && (
+              <p class="voice-player-note">
+                {p.data.audioNote} <a href={p.data.audioUrl} target="_blank" rel="noopener noreferrer">下载音频 (.m4a)</a>
+              </p>
+            )}
+          </section>
+        )}
         {toc.length > 0 && (
           <details class="mobile-article-toc">
             <summary>本页目录（{toc.length}）</summary>
@@ -156,4 +192,109 @@ const hasAside = toc.length > 0 || related.length > 0;
   .article-series-pill a:hover {
     border-color: var(--blue);
   }
+
+  .voice-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .voice-topic-tag {
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--mute);
+    font: 500 12px/1.4 var(--ui-font);
+  }
+
+  .voice-player-card {
+    margin-top: 18px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  .voice-player-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .voice-player-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 13px/1.4 var(--ui-font);
+  }
+
+  .voice-badge {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--blue) 12%, transparent);
+    color: var(--blue);
+    font-weight: 600;
+  }
+
+  .voice-duration {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--mute);
+  }
+
+  .voice-speed-group {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .voice-speed-group button {
+    padding: 3px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--mute);
+    font: 500 12px/1.3 var(--mono);
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .voice-speed-group button[aria-pressed='true'] {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: var(--paper);
+  }
+
+  :global(html.cosmos) .voice-speed-group button[aria-pressed='true'] {
+    color: #0B101C;
+  }
+
+  .voice-player-card audio {
+    display: block;
+    width: 100%;
+    height: 40px;
+  }
+
+  .voice-player-note {
+    margin: 10px 0 0;
+    font: 400 12.5px/1.6 var(--ui-font);
+    color: var(--mute);
+  }
 </style>
+
+<script>
+  const audio = document.querySelector<HTMLAudioElement>('[data-voice-audio]');
+  const rateButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-audio-rate]'));
+  if (audio && rateButtons.length > 0) {
+    rateButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rate = Number(btn.dataset.audioRate || '1');
+        audio.playbackRate = rate;
+        rateButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      });
+    });
+  }
+</script>
