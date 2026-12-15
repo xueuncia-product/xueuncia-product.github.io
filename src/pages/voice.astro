@@ -8,15 +8,16 @@ const voicePosts = (await getCollection(
   (p) => !p.data.draft && !p.data.private && p.data.source !== 'sina' && p.data.section === 'voice'
 )).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-const items = voicePosts.map((p) => {
+const items = voicePosts.map((p, idx) => {
   const chars = (p.body || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length;
   const minutes = Math.max(1, Math.ceil(chars / 400));
+  const issueNo = String(voicePosts.length - idx).padStart(2, '0');
   return {
     id: p.id,
     title: p.data.title,
     date: p.data.date.toISOString().slice(0, 10),
     summary: p.data.summary || '',
-    audioDuration: p.data.audioDuration || '',
+    badge: `第 ${issueNo} 期`,
     topics: p.data.topics || [],
     minutes,
   };
@@ -25,7 +26,7 @@ const items = voicePosts.map((p) => {
 
 <Base
   title="每日口播"
-  description="雪豹 Uncia 的每日即兴思想录音：公开原声、精编观点整理与完整口播逐字稿。"
+  description="雪豹 Uncia 的每日即兴思考整理：去口头禅与脱敏后的纯文字可阅读版，原始逐字稿与录音收拢加密归档。"
   active="voice"
 >
   <header class="page-header">
@@ -38,9 +39,9 @@ const items = voicePosts.map((p) => {
       <div>
         <small class="eyebrow">DAILY VOICE NOTES</small>
         <h1>每日口播</h1>
-        <p>每天对着一份话题清单，即兴录一段纯口播。每期保留公开版原声、结构化观点整理，以及自然断句的完整逐字稿。</p>
+        <p>每天对着一份话题清单即兴口述，经去口头禅、顺语序与脱敏整理后，对外优先发布纯文字可阅读版；原始逐字稿与录音入口收拢在文末加密归档中。</p>
       </div>
-      <span class="page-header-stat" data-voice-count>共 {items.length} 期录音</span>
+      <span class="page-header-stat" data-voice-count>共 {items.length} 期</span>
     </div>
   </header>
 
@@ -57,7 +58,7 @@ const items = voicePosts.map((p) => {
       <li data-search={`${item.title} ${item.summary} ${item.topics.join(' ')} ${item.date}`.toLocaleLowerCase()}>
         <a class="editorial-row" href={`${base}/p/${item.id}/`}>
           <time class="editorial-date" datetime={item.date}>{item.date}</time>
-          <span class="editorial-badge">{item.audioDuration || '音频'}</span>
+          <span class="editorial-badge">{item.badge}</span>
           <div class="editorial-main">
             <span class="editorial-title">{item.title}</span>
             {item.summary && <span class="editorial-summary">{item.summary}</span>}
@@ -167,7 +168,7 @@ const items = voicePosts.map((p) => {
       row.hidden = !show;
       if (show) visible++;
     });
-    if (countEl) countEl.textContent = q ? `显示 ${visible} / ${rows.length} 期` : `共 ${rows.length} 期录音`;
+    if (countEl) countEl.textContent = q ? `显示 ${visible} / ${rows.length} 期` : `共 ${rows.length} 期`;
     if (emptyEl) emptyEl.hidden = visible > 0;
   });
 </script>

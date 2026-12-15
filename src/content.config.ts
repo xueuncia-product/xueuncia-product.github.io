@@ -15,6 +15,7 @@ const posts = defineCollection({
     audioUrl: z.string().optional(),
     audioDuration: z.string().optional(),
     audioNote: z.string().optional(),
+    vaultFile: z.string().optional(),
     topics: z.array(z.string()).optional(),
     draft: z.boolean().default(false),
     private: z.boolean().default(false),

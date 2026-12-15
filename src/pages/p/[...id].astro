@@ -14,7 +14,7 @@ const { Content, headings } = await render(p);
 const sectionKey = canonicalSection(p.data.section);
 const isVoice = p.data.section === 'voice';
 const s = isVoice
-  ? { key: 'voice', name: '每日口播', en: 'Daily Voice', desc: '每天一段即兴口播：公开音频、精编观点与完整逐字稿。', color: 'var(--accent-philosophy)' }
+  ? { key: 'voice', name: '每日口播', en: 'Daily Voice', desc: '每日即兴口播整理：纯文字可阅读版，原始逐字稿与录音加密归档。', color: 'var(--accent-philosophy)' }
   : SECTIONS.find((section) => section.key === sectionKey)
   ?? { key: 'blog', name: '博客', en: 'Blog', desc: '文章与月结，按时间排在一起。', color: 'var(--accent-ai)' };
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -127,6 +127,43 @@ const hasAside = toc.length > 0 || related.length > 0;
       </header>
 
       <Content />
+
+      {p.data.vaultFile && (
+        <details class="voice-vault-drawer" data-voice-vault={`${base}/voice-vault/${p.data.vaultFile}`}>
+          <summary class="voice-vault-summary">
+            <span class="voice-vault-summary-title">原始口播材料与逐字稿（加密归档）</span>
+            <span class="voice-vault-summary-hint">仅持口令者本地解密查看</span>
+          </summary>
+          <div class="voice-vault-body">
+            <form class="voice-vault-form" data-vault-form>
+              <p class="voice-vault-desc">
+                对外博客仅展示脱敏后的纯文字可阅读版。原始逐字稿与口播归档信息采用 AES-256-GCM 静态加密，输入口令后在当前浏览器本地解密，口令不会上传。
+              </p>
+              <div class="voice-vault-controls">
+                <label class="sr-only" for="voice-vault-pass">解密口令</label>
+                <input
+                  id="voice-vault-pass"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="输入解密口令…"
+                  required
+                  data-vault-input
+                />
+                <button type="submit" data-vault-submit>解锁查看</button>
+              </div>
+              <p class="voice-vault-status" role="status" aria-live="polite" data-vault-status></p>
+            </form>
+            <div class="voice-vault-unlocked" hidden data-vault-unlocked>
+              <div class="voice-vault-bar">
+                <span data-vault-meta>已本地解密</span>
+                <button type="button" class="voice-vault-relock" data-vault-relock>收起并锁定</button>
+              </div>
+              <div class="voice-vault-audio" hidden data-vault-audio-wrap></div>
+              <div class="voice-vault-transcript" data-vault-transcript></div>
+            </div>
+          </div>
+        </details>
+      )}
 
       <nav class="article-end" aria-label="文章延伸导航">
         <a href={p.data.series ? seriesHref : sectionLink}>
@@ -284,6 +321,170 @@ const hasAside = toc.length > 0 || related.length > 0;
     font: 400 12.5px/1.6 var(--ui-font);
     color: var(--mute);
   }
+
+  .voice-vault-drawer {
+    margin-top: 38px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface) 75%, transparent);
+    overflow: hidden;
+  }
+
+  .voice-vault-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 13px 18px;
+    cursor: pointer;
+    list-style: none;
+    font: 500 13.5px/1.5 var(--ui-font);
+    color: var(--mute);
+    user-select: none;
+  }
+
+  .voice-vault-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .voice-vault-summary-title::before {
+    content: '▸ ';
+    font-family: var(--mono);
+    opacity: 0.7;
+  }
+
+  .voice-vault-drawer[open] .voice-vault-summary-title::before {
+    content: '▾ ';
+  }
+
+  .voice-vault-summary-hint {
+    font: 400 12px/1.4 var(--mono);
+    color: var(--mute);
+    opacity: 0.8;
+  }
+
+  .voice-vault-body {
+    padding: 0 18px 18px;
+    border-top: 1px solid var(--line);
+  }
+
+  .voice-vault-desc {
+    margin: 14px 0 12px;
+    font: 400 13px/1.65 var(--ui-font);
+    color: var(--mute);
+  }
+
+  .voice-vault-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .voice-vault-controls input {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 13.5px/1.4 var(--ui-font);
+  }
+
+  .voice-vault-controls button,
+  .voice-vault-relock {
+    padding: 8px 15px;
+    border: 1px solid var(--blue);
+    border-radius: var(--radius-sm);
+    background: var(--blue);
+    color: var(--paper);
+    font: 500 13px/1.4 var(--ui-font);
+    cursor: pointer;
+  }
+
+  :global(html.cosmos) .voice-vault-controls button,
+  :global(html.cosmos) .voice-vault-relock {
+    color: #0B101C;
+  }
+
+  .voice-vault-relock {
+    padding: 4px 11px;
+    background: transparent;
+    color: var(--mute);
+    border-color: var(--line);
+    font-size: 12px;
+  }
+
+  .voice-vault-relock:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+
+  .voice-vault-status {
+    margin: 10px 0 0;
+    min-height: 1.4em;
+    font: 400 12.5px/1.5 var(--ui-font);
+    color: var(--mute);
+  }
+
+  .voice-vault-status[data-error='true'] {
+    color: #c2410c;
+  }
+
+  .voice-vault-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 14px 0 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    font: 500 12.5px/1.4 var(--mono);
+    color: var(--mute);
+  }
+
+  .voice-vault-audio {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+  }
+
+  .voice-vault-audio :global(audio) {
+    display: block;
+    width: 100%;
+    height: 38px;
+    margin-bottom: 8px;
+  }
+
+  .voice-vault-audio :global(p) {
+    margin: 0;
+    font: 400 12.5px/1.6 var(--ui-font);
+    color: var(--mute);
+  }
+
+  .voice-vault-transcript :global(h3) {
+    margin: 22px 0 10px;
+    font-size: 1rem;
+  }
+
+  .voice-vault-transcript :global(p) {
+    margin: 0 0 12px;
+    font-size: 0.94rem;
+    line-height: 1.85;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
 </style>
 
 <script>
@@ -296,6 +497,170 @@ const hasAside = toc.length > 0 || related.length > 0;
         audio.playbackRate = rate;
         rateButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       });
+    });
+  }
+
+  const vaultDrawer = document.querySelector<HTMLDetailsElement>('[data-voice-vault]');
+  if (vaultDrawer) {
+    const vaultUrl = vaultDrawer.dataset.voiceVault || '';
+    const form = vaultDrawer.querySelector<HTMLFormElement>('[data-vault-form]');
+    const input = vaultDrawer.querySelector<HTMLInputElement>('[data-vault-input]');
+    const submitBtn = vaultDrawer.querySelector<HTMLButtonElement>('[data-vault-submit]');
+    const statusEl = vaultDrawer.querySelector<HTMLElement>('[data-vault-status]');
+    const unlockedBox = vaultDrawer.querySelector<HTMLElement>('[data-vault-unlocked]');
+    const metaEl = vaultDrawer.querySelector<HTMLElement>('[data-vault-meta]');
+    const audioWrap = vaultDrawer.querySelector<HTMLElement>('[data-vault-audio-wrap]');
+    const transcriptWrap = vaultDrawer.querySelector<HTMLElement>('[data-vault-transcript]');
+    const relockBtn = vaultDrawer.querySelector<HTMLButtonElement>('[data-vault-relock]');
+    const SESSION_KEY = 'voice_vault_pass_v1';
+    let cachedBytes: Uint8Array | null = null;
+    let isUnlocked = false;
+
+    const setStatus = (msg: string, isError = false) => {
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.dataset.error = isError ? 'true' : 'false';
+    };
+
+    const decryptVault = async (passphrase: string) => {
+      if (!cachedBytes) {
+        const res = await fetch(vaultUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error('无法读取加密归档文件，请稍后重试。');
+        cachedBytes = new Uint8Array(await res.arrayBuffer());
+      }
+      if (cachedBytes.length < 53) throw new Error('归档文件格式损坏。');
+      const magic = new TextDecoder().decode(cachedBytes.slice(0, 4));
+      if (magic !== 'UVLT' || cachedBytes[4] !== 1) throw new Error('不支持的归档格式版本。');
+      const view = new DataView(cachedBytes.buffer, cachedBytes.byteOffset, cachedBytes.byteLength);
+      const iterations = view.getUint32(5, false);
+      const salt = cachedBytes.slice(9, 25);
+      const iv = cachedBytes.slice(25, 37);
+      const ciphertext = cachedBytes.slice(37);
+      const keyMaterial = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(passphrase),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ciphertext);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    };
+
+    const renderPayload = (data: {
+      date?: string;
+      audioDuration?: string;
+      audioUrl?: string;
+      audioNote?: string;
+      privateArchiveTag?: string;
+      transcriptNote?: string;
+      sections?: Array<{ heading?: string; paragraphs?: string[] }>;
+    }) => {
+      if (metaEl) {
+        const parts = ['已本地解密'];
+        if (data.date) parts.push(data.date);
+        if (data.audioDuration) parts.push(`原录音 ${data.audioDuration}`);
+        if (data.privateArchiveTag) parts.push(`私有归档 ${data.privateArchiveTag}`);
+        metaEl.textContent = parts.join(' · ');
+      }
+      if (audioWrap) {
+        audioWrap.replaceChildren();
+        const hasSafeUrl = typeof data.audioUrl === 'string' && /^https:\/\//i.test(data.audioUrl);
+        if (hasSafeUrl || data.audioNote) {
+          if (hasSafeUrl && data.audioUrl) {
+            const player = document.createElement('audio');
+            player.controls = true;
+            player.preload = 'metadata';
+            const source = document.createElement('source');
+            source.src = data.audioUrl;
+            source.type = 'audio/mp4';
+            player.append(source);
+            audioWrap.append(player);
+          }
+          if (data.audioNote) {
+            const noteP = document.createElement('p');
+            noteP.textContent = data.audioNote;
+            audioWrap.append(noteP);
+          }
+          audioWrap.hidden = false;
+        } else {
+          audioWrap.hidden = true;
+        }
+      }
+      if (transcriptWrap) {
+        transcriptWrap.replaceChildren();
+        if (data.transcriptNote) {
+          const intro = document.createElement('p');
+          intro.textContent = data.transcriptNote;
+          transcriptWrap.append(intro);
+        }
+        for (const sec of data.sections || []) {
+          if (sec.heading) {
+            const h3 = document.createElement('h3');
+            h3.textContent = sec.heading;
+            transcriptWrap.append(h3);
+          }
+          for (const para of sec.paragraphs || []) {
+            const pEl = document.createElement('p');
+            pEl.textContent = para;
+            transcriptWrap.append(pEl);
+          }
+        }
+      }
+      if (form) form.hidden = true;
+      if (unlockedBox) unlockedBox.hidden = false;
+      isUnlocked = true;
+    };
+
+    const tryUnlock = async (passphrase: string, silentOnFail = false) => {
+      if (!passphrase) return;
+      if (submitBtn) submitBtn.disabled = true;
+      setStatus('正在本地解密…');
+      try {
+        const data = await decryptVault(passphrase);
+        try { sessionStorage.setItem(SESSION_KEY, passphrase); } catch {}
+        renderPayload(data);
+        setStatus('');
+      } catch {
+        if (!silentOnFail) setStatus('口令不正确或无法解密，请重新输入。', true);
+        else setStatus('');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    };
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pass = (input?.value || '').trim();
+      if (!pass) return;
+      tryUnlock(pass, false);
+    });
+
+    relockBtn?.addEventListener('click', () => {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+      if (input) input.value = '';
+      if (audioWrap) { audioWrap.replaceChildren(); audioWrap.hidden = true; }
+      if (transcriptWrap) transcriptWrap.replaceChildren();
+      if (unlockedBox) unlockedBox.hidden = true;
+      if (form) form.hidden = false;
+      isUnlocked = false;
+      setStatus('已锁定。');
+      vaultDrawer.open = false;
+    });
+
+    vaultDrawer.addEventListener('toggle', () => {
+      if (vaultDrawer.open && !isUnlocked) {
+        let saved = '';
+        try { saved = sessionStorage.getItem(SESSION_KEY) || ''; } catch {}
+        if (saved) tryUnlock(saved, true);
+      }
     });
   }
 </script>
