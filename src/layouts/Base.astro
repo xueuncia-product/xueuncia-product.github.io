@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
-import { SECTIONS } from '../sections';
+import '../styles/frame.css';
+import Mark from '../components/Mark.astro';
+import { SITE_META, PRIMARY_NAV, EXTERNAL_LINKS } from '../data/site-architecture';
 
 interface Props {
   title?: string;
@@ -11,81 +13,90 @@ interface Props {
   pageKind?: string;
 }
 
-const {
-  title,
-  description,
-  active,
-  pageKind = active === 'works' ? 'showcase' : 'section',
-} = Astro.props;
+const { title, description = SITE_META.description, active, pageKind = active === 'works' ? 'showcase' : 'section' } = Astro.props;
+const home = pageKind === 'home';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const navItems = [
-  { key: 'ai-learning', name: 'AI 学习', href: `${base}/ai-learning/` },
-  { key: 'philosophy', name: '哲学', href: `${base}/philosophy/` },
-  { key: 'methods', name: '方法论', href: `${base}/methods/` },
-  { key: 'works', name: '作品', href: `${base}/works/` },
-  { key: 'voice', name: '口播', href: `${base}/voice/` },
-  { key: 'blog', name: '博客', href: `${base}/blog/` },
-  { key: 'about', name: '关于', href: `${base}/about/` },
-];
-const v = 'redesign-20261203';
+const activeNav = active === 'voice' ? 'notes'
+  : ['ai-learning', 'philosophy', 'methods'].includes(active ?? '') ? 'blog' : active;
+const navItems = PRIMARY_NAV(base);
+const v = 'gallery-20261229';
+const pageTitle = title ? `${title} · ${SITE_META.brandFull}` : SITE_META.brandFull;
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="sky">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title} · 雪豹 Uncia` : '雪豹 Uncia'}</title>
-    {description && <meta name="description" content={description} />}
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
     <meta property="og:type" content={pageKind === 'article' ? 'article' : 'website'} />
-    <meta property="og:site_name" content="雪豹 Uncia" />
-    <meta property="og:title" content={title ? `${title} · 雪豹 Uncia` : '雪豹 Uncia'} />
-    <meta property="og:description" content={description ?? '学 AI，想问题，做点东西。把想法慢慢变成作品。'} />
+    <meta property="og:site_name" content={SITE_META.brandFull} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={`${base}/leo_sit.webp`} type="image/webp" />
+    <script is:inline define:vars={{names: Object.keys(SITE_META.themes)}}>
+      // Set the palette before first paint, including when storage is unavailable.
+      const root = document.documentElement;
+      const query = new URLSearchParams(location.search);
+      let saved;
+      try { saved = localStorage.getItem('theme'); } catch {}
+      let theme = [query.get('theme'), saved, 'sky'].find(key => names.includes(key));
+      function paint() {
+        const beijing = new Date(Date.now() + 8 * 3600_000);
+        const hour = query.has('t') ? Number(query.get('t')) : beijing.getUTCHours() + beijing.getUTCMinutes() / 60;
+        const phase = hour < 5.5 || hour >= 19.5 ? 'night' : hour < 8 ? 'dawn' : hour < 16.5 ? 'day' : 'dusk';
+        const changed = root.dataset.theme !== theme || root.dataset.phase !== phase;
+        root.dataset.theme = theme;
+        root.dataset.phase = phase;
+        root.classList.toggle('night', theme === 'cosmos');
+        root.classList.toggle('cosmos', theme === 'cosmos');
+        root.classList.toggle('ink', theme === 'ink');
+        document.querySelectorAll('[data-theme-choice]').forEach(button =>
+          button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme))
+        );
+        if (changed) window.dispatchEvent(new Event('uncia:theme'));
+      }
+      function select(key) {
+        theme = key;
+        try { localStorage.setItem('theme', key); } catch {}
+        paint();
+      }
+      select(theme);
+      document.addEventListener('DOMContentLoaded', paint);
+      document.addEventListener('click', event => {
+        const choice = event.target.closest('[data-theme-choice]')?.dataset.themeChoice;
+        if (!names.includes(choice)) return;
+        select(choice);
+        const url = new URL(location.href);
+        url.searchParams.set('theme', choice);
+        history.replaceState(history.state, '', url);
+      });
+      window.addEventListener('pageshow', () => {
+        try {
+          const current = localStorage.getItem('theme');
+          if (!query.has('theme') && names.includes(current)) theme = current;
+        } catch {}
+        paint();
+      });
+      if (!query.has('t')) setInterval(() => { if (!document.hidden) paint(); }, 60000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) paint(); });
+    </script>
     <link rel="stylesheet" href={`${base}/fonts/fonts.css?v=${v}`} />
-    <link rel="stylesheet" href={`${base}/themes/scenes.css?v=${v}`} />
-    <link rel="stylesheet" href={`${base}/themes/typography.css?v=${v}`} />
     <link rel="stylesheet" href={`${base}/shell.css?v=${v}`} />
     <link rel="stylesheet" href={`${base}/companion.css?v=${v}`} />
     <script is:inline type="module" src={`${base}/site.js?v=${v}`}></script>
     <script is:inline type="module" src={`${base}/companion.js?v=${v}`}></script>
-    <link rel="icon" href={`${base}/leo_sit.webp`} type="image/webp" />
     <script is:inline>
-      (() => {
-        let theme;
-        try { theme = localStorage.getItem('theme'); } catch {}
-        const themes = ['sky', 'cosmos', 'ink'];
-        const queryTheme = new URLSearchParams(location.search).get('theme');
-        if (themes.includes(queryTheme)) theme = queryTheme;
-        if (!themes.includes(theme)) theme = 'sky';
-        try { localStorage.setItem('theme', theme); } catch {}
-        const paint = () => {
-          const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Shanghai' }));
-          const hour = now.getHours() + now.getMinutes() / 60;
-          const dark = theme === 'cosmos' || (theme === 'sky' && (hour < 5.5 || hour >= 19.5));
-          document.documentElement.classList.toggle('night', dark);
-          document.documentElement.classList.toggle('cosmos', theme === 'cosmos');
-          document.documentElement.classList.toggle('ink', theme === 'ink');
-          document.querySelectorAll('[data-theme-choice]').forEach((button) => {
-            button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
-          });
-        };
-        paint();
-        setInterval(paint, 60000);
-        addEventListener('DOMContentLoaded', () => {
-          paint();
-          document.querySelectorAll('[data-theme-choice]').forEach((button) =>
-            button.addEventListener('click', () => {
-              theme = button.dataset.themeChoice;
-              try { localStorage.setItem('theme', theme); } catch {}
-              paint();
-            })
-          );
-        });
-      })();
+      if (location.hostname === 'xueuncia-product.github.io') {
+        const tracker = document.createElement('script');
+        tracker.src = 'https://cloud.umami.is/script.js';
+        tracker.dataset.websiteId = 'f52c804a-d4fa-4d2b-b667-aa240afe8d51';
+        document.head.append(tracker);
+      }
     </script>
-    <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id="f52c804a-d4fa-4d2b-b667-aa240afe8d51"></script>
   </head>
   <body data-page-kind={pageKind}>
     {pageKind === 'article' && (
@@ -93,59 +104,35 @@ const v = 'redesign-20261203';
         <div class="reading-progress-fill" data-reading-progress-bar></div>
       </div>
     )}
-    <header class="site-header">
-      <div class="site-header-inner">
-        <a class="logo" href={`${base}/`} aria-label="雪豹 Uncia 首页">Uncia</a>
-        <nav class="site-links desktop-links" aria-label="主导航">
-          <ul>
-            {navItems.map((item) => (
-              <li>
-                <a href={item.href} aria-current={active === item.key ? 'page' : undefined}>
-                  {item.name}
-                </a>
-              </li>
-            ))}
-          </ul>
+    <header class="masthead">
+      <div class="mast-inner">
+        <a class="wordmark" href={`${base}/`} aria-label="雪豹 Uncia 首页"><Mark />{SITE_META.brandEn}</a>
+        <nav aria-label="主导航">
+          {navItems.map(item => (
+            <a href={item.href} aria-current={activeNav === item.key ? 'page' : undefined}>{item.name}</a>
+          ))}
         </nav>
-        <div class="header-actions">
-          <div class="theme-switch" role="group" aria-label="页面主题">
-            <button type="button" data-theme-choice="sky" aria-pressed="true" title="云端">
-              <span aria-hidden="true">☁</span><span class="theme-label">云端</span>
-            </button>
-            <button type="button" data-theme-choice="cosmos" aria-pressed="false" title="太极">
-              <span aria-hidden="true">☯</span><span class="theme-label">太极</span>
-            </button>
-            <button type="button" data-theme-choice="ink" aria-pressed="false" title="水墨">
-              <svg class="theme-icon" aria-hidden="true" viewBox="0 0 20 20">
-                <path d="m13.5 2 4 4-8.7 8.7-4.6.6.6-4.6Z" />
-                <path d="m11.5 4 4 4M3 17l3-.3" />
-              </svg>
-              <span class="theme-label">水墨</span>
-            </button>
-          </div>
-          <details class="mobile-navigation">
-            <summary aria-label="打开网站导航">菜单</summary>
-            <nav aria-label="移动导航">
-              {navItems.map((item) => (
-                <a href={item.href} aria-current={active === item.key ? 'page' : undefined}>
-                  {item.name}
-                </a>
-              ))}
-              <a href={`${base}/contact/`} aria-current={active === 'contact' ? 'page' : undefined}>联系</a>
-            </nav>
-          </details>
+        <div class="palette" role="group" aria-label="页面主题">
+          {Object.values(SITE_META.themes).map(item => (
+            <button type="button" data-theme-choice={item.key} aria-pressed="false" title={`${item.styleName} · ${item.subline}`}>{item.name}</button>
+          ))}
         </div>
       </div>
     </header>
-    <main class="wrap"><slot /></main>
-    <footer class="site-footer">
-      <span>© {new Date().getFullYear()} 雪豹 Uncia</span>
-      <nav aria-label="页脚导航">
-        <a href={`${base}/contact/`}>微信联系</a>
-        <a href="https://github.com/xueuncia-product" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href={`${base}/about/#fonts`}>字体声明</a>
-        <button type="button" data-back-to-top>回到顶部 ↑</button>
-      </nav>
+    {home ? <slot /> : <main class="wrap"><slot /></main>}
+    <footer class="colophon">
+      <div class="foot-inner">
+        <a class="wordmark" href={`${base}/`}><Mark />{SITE_META.brandEn}</a>
+        <span>© {new Date().getFullYear()} {SITE_META.brandFull}</span>
+        <nav aria-label="页脚导航">
+          <a href={`${base}/notes/`}>随记</a>
+          <a href={`${base}/old-days/`}>旧时光</a>
+          {EXTERNAL_LINKS.map(item => <a href={item.href} target="_blank" rel="noopener noreferrer">{item.short}</a>)}
+          <a href={`${base}/contact/`}>微信联系</a>
+          <a href={`${base}/about/#fonts`}>字体声明</a>
+          <button type="button" data-back-to-top>回到顶部 ↑</button>
+        </nav>
+      </div>
     </footer>
   </body>
 </html>

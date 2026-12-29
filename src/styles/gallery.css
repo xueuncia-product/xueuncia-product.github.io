@@ -1,0 +1,246 @@
+/* The scene uses the same framing coordinates as the three cover designs. */
+.hero { position: relative; isolation: isolate; color: white; }
+.hero, .gallery { flex-shrink: 0; }
+.hero :is(p,h1), .gallery :is(h2,h3,p) { margin: 0; }
+.album, .painting, .stage, .stage canvas, .title-leaf { position: absolute; inset: 0; }
+.stage { overflow: hidden; background: #2678d6 url('/media/themes/sky.webp') center / 100% 100%; }
+.stage canvas { display: block; width: 100%; height: 100%; opacity: 0; }
+.stage[data-live] canvas { opacity: 1; transition: opacity .25s; }
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-live] canvas { opacity: 0; transition: none; }
+}
+.signature { position: absolute; }
+.signature h1 span { display: block; }
+.signature i { font-style: normal; }
+[data-theme=sky] .hero { aspect-ratio: 1440/746; }
+[data-theme=sky] .signature { top: 26.54%; left: 9.31%; }
+[data-theme=sky] .signature h1 { display: flex; align-items: center; gap: 2.22vw; font: 620 8.47vw/1.2 "Noto Sans SC Variable", sans-serif; letter-spacing: -.045em; }
+[data-theme=sky] .signature h1 span { font: 400 10.07vw/1.1 'Pinyon Script', cursive; transform: rotate(-6deg) translateY(.4vw); letter-spacing: 0; }
+[data-theme=sky] .signature p { margin: 1.67vw 0 0 .62vw; font: 400 1.74vw/1.5 MiSans, sans-serif; letter-spacing: .11em; text-shadow: 0 1px 5px #194c966b; }
+[data-theme=sky] .stage::after, .cosmos .stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 65%, #ffffff55 77%, white 99%); }
+[data-theme=sky][data-phase=night] .stage { background-image: url('/media/themes/night.webp'); }
+.plane { position: absolute; width: 22.02%; right: 4.79%; top: 19.57%; }
+.down { display: grid; place-items: center; width: 47px; aspect-ratio: 1; border: 1px solid #aacced; border-radius: 50%; background: #ffffff9c; position: absolute; bottom: 5.23%; left: 50%; transform: translateX(-50%); }
+.down:hover { background: #fff; }
+.cosmos .hero { aspect-ratio: 1440/861; color: var(--ink); }
+.cosmos .stage { background-color: #081426; }
+.cosmos .stage { background-image: url('/media/themes/cosmos.webp'); }
+.cosmos .stage::after { background: linear-gradient(transparent 74%, #07173433 81%, var(--paper) 99%); }
+.cosmos .signature { top: 31.94%; left: 7.15%; width: 26.11%; text-align: center; }
+.cosmos .signature h1 { font: 260 8.33vw/1.15 "Noto Sans SC Variable", sans-serif; padding-left: .24em; letter-spacing: .24em; }
+.cosmos .signature h1 span { font: 330 2.71vw/1 var(--sans); letter-spacing: .89em; margin: 2.22vw 0 0 -2vw; text-transform: uppercase; padding-left: .89em; }
+.cosmos .signature p { font-size: 1.32vw; color: #d4e4ff; margin-top: 3.68vw; letter-spacing: .16em; white-space: nowrap; }
+.field { position: absolute; bottom: 6.04%; left: 7.15%; display: flex; align-items: center; gap: 13px; font: 400 .91vw/1.4 var(--mono); letter-spacing: .1em; color: #ccdef4; }
+.ink .hero { margin: var(--mast) auto 0; width: var(--folio); color: #294b42; container-type: inline-size; }
+.ink .album {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 1.14cqw; padding: 1.14cqw;
+  background: #607c6f; border: 1px solid #496256;
+  box-shadow: 0 14px 28px #3650452b, 0 3px 0 #536c5f, 0 5px 0 #e5dac4, 0 7px 0 #7c8772;
+}
+.ink :is(.painting, .title-leaf) { position: relative; background: #f4f1e6; isolation: isolate; aspect-ratio: 1; }
+.ink :is(.title-leaf,.painting)::after { content: ""; position: absolute; inset: 1.23cqw; border: 1px solid #a69e7b99; outline-offset: .24cqw; outline: 1px solid #a69e7b66; pointer-events: none; }
+.ink .stage { inset: 1.63cqw; background-color: #f4efde; filter: saturate(.93) brightness(1.07) hue-rotate(34deg); }
+.ink .stage { background-image: url('/media/themes/celadon.webp'); }
+.ink .painting::before { content: ""; position: absolute; inset: 1.63cqw; z-index: 1; background: linear-gradient(125deg,#277e746b,#55847636 48%,#cfa85b2e); mix-blend-mode: color; }
+.ink .title-leaf { background: #f8f6e9 var(--fiber) 0 0/150px; background-blend-mode: soft-light; }
+.ink .title-leaf::before { content: ""; position: absolute; inset: 4cqw 1.3cqw 1.3cqw; background: url('/media/themes/shore.webp') 64% bottom/auto 100% no-repeat; mix-blend-mode: multiply; opacity: .38; filter: hue-rotate(56deg); mask-image: linear-gradient(transparent 50%,black); }
+.binding { position: absolute; inset: 0 48.8%; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: space-around; background: linear-gradient(90deg,transparent,#2d443a55 25%,#273c33cc 50%,#2d443a44 80%,transparent); }
+.binding i { width: 2.3cqw; height: 5px; border-top: 2px solid #e9dec6; border-bottom: 1px solid #dbd7c2; filter: drop-shadow(1px 2px 1px #21352b); }
+.ink .signature { display: flex; gap: 3.92cqw; flex-direction: row-reverse; top: 17.62%; right: 18.98%; align-items: flex-start; }
+.ink .signature h1 { width: 10.25cqw; text-align: center; font: 400 9.31cqw/1.1 'Ma Shan Zheng', serif; letter-spacing: .17em; overflow-wrap: anywhere; }
+.ink .signature h1 span { margin-top: 2.12cqw; font: 400 2.62cqw/1.3 'Newsreader',serif; letter-spacing: .13em; }
+.ink .signature p { writing-mode: vertical-rl; display: flex; flex-direction: column; gap: 1.31cqw; font: 400 1.96cqw/1.6 'LXGW WenKai Screen',serif; letter-spacing: .12em; margin-top: 1.06cqw; border-right: 1px solid #ab996f; padding: .41cqw 2.37cqw 0 0; height: 22cqw; white-space: nowrap; }
+.ink .signature i { text-combine-upright: all; font-family: 'Newsreader',serif; }
+.ink-pet { position: absolute; width: 28.5%; left: 9.83%; bottom: 7.29%; mix-blend-mode: multiply; filter: grayscale(.7) contrast(.91); }
+
+/* Identical content and destinations, with different editorial arrangements. */
+.gallery { width: var(--folio); margin: 0 auto; padding-bottom: 64px; }
+.gallery a { color: inherit; text-decoration: none; }
+.gallery a:hover h3, .gallery-head a:hover { color: var(--blue); }
+.gallery h3 { font-size: 22px; font-weight: 550; line-height: 1.5; transition: color .18s; text-wrap: pretty; }
+.gallery .out-arrow { flex: none; font-size: 20px; color: var(--blue); transition: transform .2s; }
+.gallery a:hover .out-arrow { transform: translate(2px,-2px); }
+.gallery-head { margin: 50px 0 40px; display: flex; align-items: baseline; gap: 20px; }
+.gallery-head h2 { font-size: 39px; line-height: 1.4; font-weight: 600; letter-spacing: -.035em; }
+.translation { color: var(--blue); font: 400 26px/1.1 'Newsreader',serif; letter-spacing: -.015em; }
+.gallery-head a { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; font-size: 15px; color: var(--blue); font-weight: 500; }
+.films, .projects { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 52px 44px; }
+.poster { width: 100%; aspect-ratio: 16/9; object-fit: contain; display: block; }
+.film { min-width: 0; }
+.caption { margin-top: 18px; display: grid; align-items: center; gap: 7px 14px; grid-template-columns: 1fr auto; }
+.series-name { display: flex; align-items: center; font-size: 22px; font-weight: 600; gap: 12px; }
+.series-name svg { color: var(--blue); }
+.edition { font-size: 14px; color: var(--mute); grid-column: 2; grid-row: 1; }
+.caption .out-arrow { display: none; }
+.caption h3 { grid-column: 1/-1; font-size: 17px; font-weight: 400; color: var(--mute); }
+[data-theme=sky] .caption h3 { margin-left: 42px; }
+.projects { margin-top: 76px; border-top: 1px solid var(--line); padding-top: 44px; }
+.project { display: flex; align-items: center; gap: 5%; }
+.project-art { width: 38%; flex: none; aspect-ratio: 16/9; position: relative; overflow: hidden; }
+.project-title { flex: 1; display: grid; align-items: center; grid-template-columns: 1fr auto; gap: 8px 14px; }
+.project-title h3 { font-size: 23px; }
+.project-title small { color: var(--blue); font-size: 15px; }
+.project-title .out-arrow { grid-column: 2; grid-row: 1/3; font-size: 27px; }
+.agent-art, .travel { position: absolute; inset: 0; display: block; height: 100%; width: 100%; }
+.agent-art { --art-a: #cbe8ff; --art-b: #ecf8ff; color: #428eff; background: linear-gradient(135deg,var(--art-a),var(--art-b)); }
+.travel { background: url('/new-zealand/lake-wanaka.jpg') center / cover; }
+.reading { margin-top: 106px; }
+.reading .gallery-head { margin-top: 0; }
+[data-theme=sky] .reading { display: grid; grid-template-columns: 33% 1fr; }
+[data-theme=sky] .reading .gallery-head { flex-wrap: wrap; align-content: start; }
+[data-theme=sky] .reading .gallery-head a { width: 100%; }
+.essay { display: flex; align-items: center; gap: 25px; padding: 25px 0; border-bottom: 1px solid var(--line); }
+.essay span { font-size: 15px; color: var(--mute); margin-left: auto; }
+.essay time { font: 400 14px var(--mono); color: var(--mute); }
+[data-theme=sky] .essay time { display: none; }
+[data-theme=sky] .essay:first-child { padding-top: 10px; }
+
+.cosmos .gallery { width: min(90%,1236px); padding-bottom: 90px; }
+.cosmos .gallery-head, .ink .gallery-head { align-items: center; }
+.cosmos .gallery-head h2, .ink .gallery-head h2 { font: 450 34px/1.4 var(--sans); letter-spacing: .13em; }
+.cosmos .translation { font: 350 18px/1.3 var(--sans); color: var(--blue); letter-spacing: .08em; }
+.cosmos .gallery-head::after, .ink .gallery-head::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.cosmos .gallery-head a, .ink .gallery-head a { order: 2; color: var(--ink); }
+.cosmos .gallery-head::before, .cosmos .essay::before { content: ""; width: 24px; aspect-ratio: 1; background: var(--gold); clip-path: polygon(50% 0,59% 40%,100% 50%,59% 60%,50% 100%,41% 60%,0 50%,41% 40%); }
+.cosmos .out-arrow { color: var(--gold); }
+.cosmos .films { grid-template-columns: 55.6% 1fr; grid-template-rows: repeat(3, 1fr); gap: 18px 3.64%; }
+.cosmos .lead { grid-area: 1 / 1 / 4 / 2; }
+.cosmos .film:not(.lead) { display: grid; grid-template-columns: 48% 1fr; align-items: center; gap: 5%; }
+.cosmos .film:nth-child(2), .cosmos .film:nth-child(3) { border-top: 1px solid var(--line); padding-top: 16px; }
+.cosmos .series-name, .ink .series-name { color: var(--blue); font-size: 15px; font-weight: 500; letter-spacing: .07em; }
+.cosmos .caption { margin-top: 0; }
+.cosmos .caption h3 { font-size: 19px; color: var(--ink); }
+.cosmos .film:not(.lead) .edition { display: none; }
+.cosmos .lead .caption { margin-top: 23px; gap: 11px; }
+.cosmos .lead h3 { font: 500 clamp(24px,2.1vw,34px)/1.45 var(--sans); }
+.cosmos .lead p { grid-column: 1 / -1; color: #c0d0ed; line-height: 1.8; letter-spacing: .04em; }
+.cosmos .projects { border: none; padding-top: 0; }
+.cosmos .project { display: block; border-bottom: 1px solid var(--line); }
+.cosmos .project-art { width: 100%; aspect-ratio: 2.87; }
+.cosmos .project-title { padding: 22px 0; }
+.cosmos .agent-art { --art-a: #081326; --art-b: #12365a; color: #88d5ff; height: auto; top: 50%; transform: translateY(-50%); }
+.cosmos .orbits { transform: scale(.7); transform-origin: center; }
+.cosmos .travel { background-image: url('/new-zealand/glenorchy-night.jpg'); }
+.cosmos .essay { position: relative; border: none; display: grid; grid-template-columns: 44px 155px 1fr 160px 26px; }
+.cosmos .essay::before { width: 18px; }
+.cosmos .essay:not(:last-child)::after { content: ''; position: absolute; left: 8.5px; top: calc(50% + 9px); height: calc(100% - 18px); border-left: 1px solid var(--line); }
+.cosmos .essay span { margin: 0; color: var(--blue); }
+.cosmos .essay h3 { font-weight: 400; letter-spacing: .03em; }
+.ink .gallery { padding-bottom: 12px; }
+.ink .gallery-head { margin: 88px 0 31px; gap: 25px; }
+.ink .gallery-head h2 { font: 600 32px/1.4 var(--song); }
+.ink .gallery-head a { letter-spacing: .08em; font-size: 16px; }
+.ink .films { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px; }
+.ink :is(.film,.project,.essay-list) { background: #f4f1e6; border: 1px solid #a4af9d; box-shadow: 0 4px 7px #4e625514; padding: 16px; }
+.ink .film { display: flex; flex-direction: column; }
+.ink .caption { display: flex; align-items: stretch; flex-direction: column; flex: 1; }
+.ink .caption h3 { font-size: 21px; font-weight: 600; margin-bottom: 13px; color: inherit; }
+.ink .caption .edition { display: flex; align-items: center; justify-content: space-between; margin-top: auto; border-top: 1px solid #b4b59e; padding-top: 13px; }
+.ink .edition .out-arrow { display: block; font-size: 16px; }
+.ink .projects { margin-top: 24px; gap: 20px; border: none; padding-top: 0; }
+.ink .project-art { width: 44%; }
+.ink .agent-art { --art-a: #c3d7cb; --art-b: #edf0e4; color: #2e6256; }
+.ink .orbits { display: none; }
+.ink .project-title { display: block; }
+.ink .project-title .out-arrow { font-size: 19px; margin-top: 13px; }
+.ink .project h3 { font-weight: 600; margin-top: 7px; font-size: 21px; }
+.ink .reading { margin-top: 0; }
+.ink .reading .gallery-head { margin-top: 66px; }
+.ink .essay-list { padding: 5px 37px; }
+.ink .essay { display: grid; grid-template-columns: 150px 1fr 135px 28px; }
+.ink .essay span { order: -1; margin: 0; color: var(--blue); }
+.ink .essay time { order: 1; font: 450 17px/1 var(--song); letter-spacing: .06em; }
+.ink .essay .out-arrow { order: 2; }
+.ink .essay:last-child { border: none; }
+.gallery .film:hover h3 { color: var(--blue); }
+
+@media (max-width: 1100px) {
+  .ink .films { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .cosmos .films { grid-template-columns: 50% 1fr; }
+  .cosmos .caption h3 { font-size: 16px; }
+  .cosmos .lead h3 { font-size: 23px; }
+  .cosmos .film:not(.lead) { grid-template-columns: 44% 1fr; }
+  .project-title h3, .ink .project h3 { font-size: 19px; }
+  .gallery-head h2, .cosmos .gallery-head h2 { font-size: 30px; }
+  .essay h3 { font-size: 19px; }
+  [data-theme=sky] .reading { display: block; }
+  [data-theme=sky] .reading .gallery-head a { width: auto; }
+  .cosmos .essay, .ink .essay { grid-template-columns: 20px 112px 1fr 108px 22px; gap: 12px; }
+  .ink .essay { grid-template-columns: 115px 1fr 110px 20px; }
+}
+@media (max-width: 760px) {
+  [data-theme=sky] .hero { aspect-ratio: auto; height: clamp(580px, 151vw, 800px); }
+  [data-theme=sky] .signature { inset: 22% 0 auto; text-align: center; }
+  [data-theme=sky] .signature h1 { font-size: min(14vw,82px); justify-content: center; gap: 16px; }
+  [data-theme=sky] .signature h1 span { font-size: min(17.3vw,106px); }
+  [data-theme=sky] .signature p { margin: 12px 0 0; font-size: clamp(15px,4.15vw,21px); }
+  .plane { width: 39%; top: 46%; right: 3%; }
+  .down { width: 37px; bottom: 3%; }
+  .down svg { width: 19px; }
+  [data-theme=sky] .stage::after { background: linear-gradient(transparent 78%,white 100%); }
+  [data-theme=sky] .stage { background-image: url('/media/themes/sky-small.webp'); }
+  [data-theme=sky][data-phase=night] .stage { background-image: url('/media/themes/night-small.webp'); }
+  .cosmos .hero { aspect-ratio: auto; height: clamp(675px, 183vw, 1000px); }
+  .cosmos .stage { background-image: url('/media/themes/cosmos-small.webp'); }
+  .cosmos .signature { inset: 18% 0 auto; width: 100%; }
+  .cosmos .signature h1 { font-size: min(12vw,80px); line-height: 1.2; }
+  .cosmos .signature h1 span { margin: 13px 0 0 -2vw; font-size: min(4vw,23px); }
+  .cosmos .signature p { font-size: min(3.72vw,19px); margin-top: 15px; }
+  .cosmos .stage::after { background: linear-gradient(transparent 86%,var(--paper) 100%); }
+  .field { font-size: 10px; left: auto; right: 5%; bottom: 3%; gap: 6px; }
+  .field svg { width: 18px; }
+  .ink .hero { max-width: 460px; }
+  .ink .album { grid-template-columns: 1fr; gap: 2.2cqw; padding: 2cqw; }
+  .ink .painting { order: 1; }
+  .ink .title-leaf { aspect-ratio: 1.55; }
+  .ink .stage, .ink .painting::before { inset: 3cqw; }
+  .ink :is(.title-leaf,.painting)::after { inset: 2cqw; outline-offset: .4cqw; }
+  .ink .title-leaf::before { inset: 3cqw; background-size: cover; }
+  .ink .signature { top: 14%; right: 14%; gap: 6cqw; }
+  .ink .signature h1 { font-size: 15cqw; width: 16.5cqw; }
+  .ink .signature h1 span { margin-top: 3cqw; font-size: 4.5cqw; }
+  .ink .signature p { font-size: 3.85cqw; padding-right: 4cqw; height: 43cqw; gap: 1cqw; }
+  .ink-pet { left: 6%; bottom: 10%; width: 26%; }
+  .binding { inset: calc(100% / 2.55 - 1.6cqw) 0 auto; height: 3.5cqw; flex-direction: row; background: linear-gradient(transparent,#273c33c7 50%,transparent); }
+  .binding i { transform: rotate(90deg); width: 4.5cqw; height: 4px; }
+  .gallery, .cosmos .gallery { width: var(--folio); padding-bottom: 34px; }
+  .gallery .gallery-head, .ink .gallery-head, .ink .reading .gallery-head { margin: 40px 0 22px; gap: 10px; align-items: center; }
+  .gallery-head h2, .ink .gallery-head h2, .cosmos .gallery-head h2 { font-size: 24px; }
+  .translation, .cosmos .translation { display: none; }
+  .gallery-head a, .ink .gallery-head a { font-size: 14px; gap: 5px; }
+  .gallery .out-arrow { font-size: 17px; }
+  .cosmos .gallery-head::before { width: 18px; }
+  .films, .projects, .cosmos .films, .ink .films { grid-template-columns: 1fr; gap: 31px; }
+  .cosmos .films { grid-template-rows: auto; gap: 20px; }
+  .cosmos .lead { order: -1; grid-area: auto; }
+  .cosmos .lead .caption, .caption { margin-top: 13px; gap: 6px; }
+  .cosmos .film:not(.lead) { grid-template-columns: 42% 1fr; gap: 4%; }
+  .cosmos .lead h3, .ink .caption h3 { font-size: 20px; }
+  .cosmos .lead p { font-size: 14px; }
+  .series-name { font-size: 18px; gap: 8px; }
+  .series-name svg { width: 23px; height: 23px; }
+  .edition { font-size: 12px; }
+  [data-theme=sky] .caption h3 { font-size: 15px; margin-left: 31px; }
+  .cosmos .series-name { font-size: 13px; }
+  .cosmos .film:not(.lead) h3 { font-size: 15px; }
+  .projects, .cosmos .projects { margin-top: 40px; padding-top: 26px; gap: 25px; }
+  .cosmos .projects { padding-top: 4px; }
+  .project-title, .ink .project-title { gap: 5px; }
+  .project-title h3, .ink .project h3 { font-size: 17px; }
+  .project-title small { font-size: 13px; }
+  .ink .project { padding: 12px; }
+  .ink .project-title .out-arrow { display: none; }
+  .reading { margin: 0; }
+  .ink .essay-list { padding: 0 16px; }
+  .essay, .ink .essay, .cosmos .essay { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 19px 0; }
+  .essay h3 { grid-area: 2 / 1; font-size: 17px; }
+  .essay .out-arrow { grid-area: 2 / 2; }
+  .essay span { grid-area: 1 / 1; margin: 0; font-size: 13px; }
+  .cosmos .essay::before, .cosmos .essay::after, .gallery .essay time { display: none; }
+  .cosmos .essay { border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 355px) {
+  .ink .gallery-head, .gallery .gallery-head { gap: 6px; }
+  .cosmos .film:not(.lead) { display: block; }
+  .cosmos .film:not(.lead) .caption { margin-top: 10px; }
+}

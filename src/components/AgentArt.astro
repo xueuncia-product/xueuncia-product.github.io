@@ -1,0 +1,32 @@
+<svg viewBox="0 0 640 360" fill="none" aria-hidden="true" class="agent-art">
+  <defs>
+    <radialGradient id="bead" cx=".28" cy=".22" r=".89">
+      <stop stop-color="white"/><stop offset=".46" stop-color="currentColor"/><stop offset="1" stop-color="var(--art-a)"/>
+    </radialGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1.1" fill="currentColor" opacity=".34"/></pattern>
+  </defs>
+  <g class="orbits" stroke="currentColor">
+    {Array.from({length:7}, (_, i) => (
+      <ellipse cx="320" cy="180" rx={168+i*18} ry={54+i*6} transform={`rotate(${i*27-93} 320 180)`} opacity={i%3===0?.48:.22}/>
+    ))}
+    {Array.from({length:4}, (_, i) => {
+      const a = i*Math.PI*.5+.59, x = 320+196*Math.cos(a), y = 180+124*Math.sin(a);
+      return <g>
+        <path d={`M320 180Q${320+Math.cos(a-.58)*112} ${180+Math.sin(a-.58)*73} ${x} ${y}`} stroke-width="1.5"/>
+        <circle cx={x} cy={y} r="23" fill="url(#bead)" stroke="none"/><circle cx={x} cy={y} r="30" opacity=".5"/>
+      </g>
+    })}
+    <circle cx="320" cy="180" r="50" stroke-dasharray="2 5"/><circle cx="320" cy="180" r="42" fill="url(#bead)" stroke="none"/>
+  </g>
+  <g class="ink-only" stroke="currentColor" stroke-width="2">
+    <rect width="640" height="360" fill="url(#dots)" stroke="none"/>
+    {[51,137,223,309].map(y => (
+      <g>
+        <path d={`M132 180 C288 180 205 ${y} 344 ${y}S403 180 516 180`} />
+        <circle cx="344" cy={y} r="22" fill="var(--art-a)"/><circle cx="344" cy={y} r="9" fill="currentColor"/>
+      </g>
+    ))}
+    <circle cx="132" cy="180" r="44" fill="var(--art-a)"/><circle cx="132" cy="180" r="32" fill="currentColor"/>
+    <rect x="495" y="159" width="42" height="42" transform="rotate(45 516 180)" fill="var(--art-a)"/>
+  </g>
+</svg>

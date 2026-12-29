@@ -1,0 +1,412 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { NOTE_TOPICS, WEEKDAYS_ZH } from '../data/site-architecture';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const notePosts = (await getCollection(
+  'posts',
+  (p) => !p.data.draft && !p.data.private && p.data.source !== 'sina' && p.data.section === 'voice'
+)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const items = notePosts.map((p) => {
+  const iso = p.data.date.toISOString().slice(0, 10);
+  const [year, month, day] = iso.split('-');
+  const dt = new Date(`${iso}T12:00:00+08:00`);
+  const weekday = WEEKDAYS_ZH[dt.getDay()];
+  const chars = (p.body || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length;
+  const minutes = Math.max(1, Math.ceil(chars / 400));
+  return {
+    id: p.id,
+    title: p.data.title,
+    summary: p.data.summary || '',
+    date: iso,
+    year,
+    md: `${month}.${day}`,
+    weekday,
+    topics: p.data.topics || [],
+    minutes,
+  };
+});
+
+const topicCounts = NOTE_TOPICS.map((topic) => ({
+  topic,
+  count: items.filter((item) => item.topics.includes(topic)).length,
+})).filter((t) => t.count > 0);
+
+const years = Array.from(new Set(items.map((i) => i.year)));
+---
+
+<Base
+  title="随记"
+  description="雪豹 Uncia 的日常随记：按日期归档、按话题筛选，记录工作、AI 协作、创作与生活里的即时思考。"
+  active="notes"
+>
+  <header class="page-header">
+    <nav class="inline-crumb" aria-label="页面位置">
+      <a href={`${base}/`}>首页</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">随记</span>
+    </nav>
+    <div class="page-header-top">
+      <div>
+        <small class="eyebrow">DAILY NOTES</small>
+        <h1>随记</h1>
+        <p>有些问题还没想完，先说给自己听。整理成清爽文字版，按日期翻阅或点话题标签快速筛选；原始逐字稿与录音收拢在文末加密归档。</p>
+      </div>
+      <span class="page-header-stat" data-notes-count>共 {items.length} 篇 · {topicCounts.length} 个话题</span>
+    </div>
+  </header>
+
+  <section class="notes-toolbar" aria-label="按话题与关键词筛选">
+    <div class="notes-topic-filters" role="group" aria-label="话题标签筛选">
+      <button type="button" class="topic-chip" data-topic-filter="all" aria-pressed="true">
+        全部 <span class="chip-count">{items.length}</span>
+      </button>
+      {topicCounts.map(({ topic, count }) => (
+        <button type="button" class="topic-chip" data-topic-filter={topic} aria-pressed="false">
+          #{topic} <span class="chip-count">{count}</span>
+        </button>
+      ))}
+    </div>
+    <label class="notes-search">
+      <span class="sr-only">搜索日期、标题或关键词</span>
+      <input type="search" data-notes-search placeholder="搜索日期、标题或关键词…" />
+    </label>
+  </section>
+
+  {years.map((year) => {
+    const yearItems = items.filter((i) => i.year === year);
+    return (
+      <section class="notes-year-group" data-year-group={year}>
+        <div class="notes-year-head">
+          <h2>{year} 年</h2>
+          <span class="notes-col-hint">随记</span>
+          <span class="notes-col-hint">话题</span>
+        </div>
+        <ul class="notes-list">
+          {yearItems.map((item) => (
+            <li
+              class="note-row"
+              data-topics={item.topics.join('|')}
+              data-search={`${item.date} ${item.md} ${item.title} ${item.summary} ${item.topics.join(' ')}`.toLocaleLowerCase()}
+            >
+              <a class="note-row-link" href={`${base}/p/${item.id}/`}>
+                <div class="note-date-col">
+                  <time class="note-md" datetime={item.date}>{item.md}</time>
+                  <span class="note-weekday">{item.weekday}</span>
+                </div>
+                <div class="note-main-col">
+                  <h3 class="note-title">{item.title}</h3>
+                  {item.summary && <p class="note-summary">{item.summary}</p>}
+                </div>
+                <div class="note-meta-col">
+                  <div class="note-tags">
+                    {item.topics.map((t) => (
+                      <span class="note-tag" data-quick-topic={t}>#{t}</span>
+                    ))}
+                  </div>
+                  <span class="note-read">{item.minutes} min <span aria-hidden="true">→</span></span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  })}
+
+  <p class="empty-state" data-notes-empty hidden>没有找到匹配的随记，换个关键词或点「全部」看看。</p>
+</Base>
+
+<style>
+  .notes-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .notes-topic-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .topic-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--mute);
+    font: 500 13px/1.35 var(--ui-font);
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+  }
+
+  .topic-chip:hover {
+    color: var(--ink);
+    border-color: var(--mute);
+  }
+
+  .topic-chip[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  :global(html.ink) .topic-chip[aria-pressed='true'],
+  :global(html.cosmos) .topic-chip[aria-pressed='true'] {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: var(--paper);
+  }
+
+  :global(html.cosmos) .topic-chip[aria-pressed='true'] {
+    color: #0B101C;
+  }
+
+  .chip-count {
+    font: 500 11px/1 var(--mono);
+    opacity: 0.72;
+  }
+
+  .notes-search input {
+    width: 240px;
+    max-width: 100%;
+    padding: 7px 13px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font: 400 13px/1.5 var(--ui-font);
+  }
+
+  .notes-search input::placeholder {
+    color: var(--mute);
+  }
+
+  .notes-year-head {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) 260px;
+    gap: 20px;
+    align-items: baseline;
+    padding: 10px 0 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .notes-year-head h2 {
+    margin: 0;
+    font: 600 14px/1.3 var(--mono);
+    color: var(--blue);
+  }
+
+  .notes-col-hint {
+    font: 500 12px/1.3 var(--ui-font);
+    color: var(--mute);
+  }
+
+  .notes-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .note-row {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .note-row[hidden],
+  .notes-year-group[hidden] {
+    display: none;
+  }
+
+  .note-row-link {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) 260px;
+    gap: 20px;
+    align-items: start;
+    padding: 22px 12px;
+    margin: 0 -12px;
+    border-radius: var(--radius-sm);
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.16s ease;
+  }
+
+  .note-row-link:hover {
+    background: var(--surface-hover);
+    text-decoration: none;
+  }
+
+  .note-date-col {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .note-md {
+    font: 600 22px/1.1 var(--mono);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .note-weekday {
+    font: 400 12px/1.2 var(--ui-font);
+    color: var(--mute);
+  }
+
+  .note-title {
+    margin: 0 0 6px;
+    font-family: var(--display-font);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.38;
+    color: var(--ink);
+    transition: color 0.15s ease;
+  }
+
+  .note-row-link:hover .note-title {
+    color: var(--blue);
+  }
+
+  .note-summary {
+    margin: 0;
+    color: var(--mute);
+    font: 400 13.5px/1.65 var(--body-font);
+  }
+
+  .note-meta-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .note-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .note-tag {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--blue);
+    font: 500 11.5px/1.35 var(--ui-font);
+  }
+
+  .note-read {
+    font: 500 12px/1.2 var(--mono);
+    color: var(--mute);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 860px) {
+    .notes-year-head {
+      grid-template-columns: 1fr;
+    }
+    .notes-col-hint {
+      display: none;
+    }
+    .note-row-link {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .note-meta-col {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .note-tags {
+      justify-content: flex-start;
+    }
+    .notes-search,
+    .notes-search input {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-topic-filter]'));
+  const rows = Array.from(document.querySelectorAll<HTMLLIElement>('.note-row'));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-year-group]'));
+  const searchInput = document.querySelector<HTMLInputElement>('[data-notes-search]');
+  const countEl = document.querySelector<HTMLElement>('[data-notes-count]');
+  const emptyEl = document.querySelector<HTMLElement>('[data-notes-empty]');
+
+  let activeTopic = 'all';
+
+  function applyFilter() {
+    const q = (searchInput?.value || '').trim().toLocaleLowerCase();
+    let visible = 0;
+    rows.forEach((row) => {
+      const topics = (row.dataset.topics || '').split('|').filter(Boolean);
+      const matchTopic = activeTopic === 'all' || topics.includes(activeTopic);
+      const matchSearch = !q || (row.dataset.search || '').includes(q);
+      const show = matchTopic && matchSearch;
+      row.hidden = !show;
+      if (show) visible++;
+    });
+    groups.forEach((group) => {
+      const hasVisible = group.querySelector('.note-row:not([hidden])') !== null;
+      group.hidden = !hasVisible;
+    });
+    if (countEl) {
+      countEl.textContent =
+        activeTopic === 'all' && !q
+          ? `共 ${rows.length} 篇 · ${chips.length - 1} 个话题`
+          : `显示 ${visible} / ${rows.length} 篇`;
+    }
+    if (emptyEl) emptyEl.hidden = visible > 0;
+  }
+
+  function setTopic(topic: string) {
+    activeTopic = topic;
+    chips.forEach((chip) => {
+      chip.setAttribute('aria-pressed', String(chip.dataset.topicFilter === topic));
+    });
+    applyFilter();
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => setTopic(chip.dataset.topicFilter || 'all'));
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-quick-topic]').forEach((tag) => {
+    tag.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const target = tag.dataset.quickTopic || 'all';
+      setTopic(activeTopic === target ? 'all' : target);
+    });
+  });
+
+  searchInput?.addEventListener('input', applyFilter);
+
+  const initialTopic = new URLSearchParams(location.search).get('topic');
+  if (initialTopic && chips.some((c) => c.dataset.topicFilter === initialTopic)) {
+    setTopic(initialTopic);
+  }
+</script>

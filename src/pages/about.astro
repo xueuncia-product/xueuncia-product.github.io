@@ -1,32 +1,43 @@
 ---
 import Base from '../layouts/Base.astro';
+import { EXTERNAL_LINKS } from '../data/site-architecture';
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<Base title="关于" description="关于雪豹 Uncia：学习、思考、作品与站点字体图像声明。" active="about">
+<Base title="关于" description="关于雪豹 Uncia：产品经理、AI 实践、四大视频系列、联系与站点字体图像声明。" active="about">
   <header class="page-header">
     <nav class="inline-crumb" aria-label="页面位置">
       <a href={`${base}/`}>首页</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">关于</span>
     </nav>
+    <small class="eyebrow">ABOUT · UNCIA</small>
     <h1>雪豹 · UNCIA</h1>
-    <p>把学习、思考和做出来的东西，安安静静放在一个地方。</p>
+    <p>学 AI，想问题，做点东西。把打磨过的作品、系统文章与日常思考，安安静静归类放在这里。</p>
   </header>
 
   <article class="prose about-prose">
-    <p>这里有 AI 学习、哲学阅读、工作中的方法，也有旅行影像和互动作品。博客里放着新写的文章、个人月结，以及更早的旧时光文字归档。</p>
+    <p>一名在 AI 时代持续实验的产品经理。平时一边做产品与团队 Agent 协作实践，一边把抽象问题做成动画短片和长文——四个长期系列（《世界历史年表》《AI 时代思考》《Vibe 知识大赏》《AI 创作实验室》）全部收拢在「作品」里，体系化的文章放在「文章」，每天即兴口述的想法按日期和话题单独归档在「随记」。</p>
+
     <div class="about-links">
-      <a class="about-pill" href={`${base}/ai-learning/`}>从 AI 学习开始 →</a>
-      <a class="about-pill" href={`${base}/works/`}>浏览作品 →</a>
-      <a class="about-pill" href={`${base}/blog/`}>进入博客 →</a>
+      <a class="about-pill" href={`${base}/works/`}>浏览代表作品 →</a>
+      <a class="about-pill" href={`${base}/blog/`}>阅读深度文章 →</a>
+      <a class="about-pill" href={`${base}/notes/`}>按话题翻随记 →</a>
+      <a class="about-pill" href={`${base}/old-days/`}>旧时光归档 →</a>
       <a class="about-pill" href={`${base}/contact/`}>微信联系 →</a>
     </div>
-    <p>也可以在 <a href="https://github.com/xueuncia-product" target="_blank" rel="noopener noreferrer">GitHub (@xueuncia-product)</a> 或 <a href="https://space.bilibili.com/23674499" target="_blank" rel="noopener noreferrer">B 站空间</a>找到我。</p>
+
+    <section class="about-section">
+      <h2>全网入口与联系</h2>
+      <p>
+        视频主阵地在 <a href={EXTERNAL_LINKS[0].href} target="_blank" rel="noopener noreferrer">哔哩哔哩（雪豹Uncia）</a>，代码与项目开源在 <a href={EXTERNAL_LINKS[1].href} target="_blank" rel="noopener noreferrer">GitHub（@xueuncia-product）</a>；微信视频号、抖音、YouTube 同名搜索「雪豹Uncia」，小红书搜索「雪豹学AI」。想直接交流，可前往 <a href={`${base}/contact/`}>微信联系页扫码</a>。
+      </p>
+    </section>
 
     <section id="fonts" class="about-section">
-      <h2>字体与图像声明</h2>
-      <p>水墨主题标题使用 Ma Shan Zheng 毛笔字体、正文使用宋体/思源宋体；太极主题使用小米 MiSans；云端主题使用 Google Sans Flex 与 Noto Sans SC。三套主题共用同一套布局网格与交互规范。</p>
-      <p>本网站使用了 MiSans 字体。字体版权和完整许可说明见 <a href={`${base}/fonts/NOTICE.md`}>字体声明（NOTICE.md）</a>。旅行参考图各自保留作者与来源，影片与雪豹素材在相应页面注明。</p>
+      <h2>三套主题与字体图像声明</h2>
+      <p>全站提供「云端（晴空画廊）」「太极（深空星轨观象台）」「水墨（宋画青绿册页）」三套三维动态主题。字体离线自托管于本站：云端主题采用 Google Sans Flex 与 Noto Sans SC；太极主题搭配 MiSans 与 JetBrains Mono；水墨主题结合思源宋体、Newsreader 与毛笔字形。</p>
+      <p>完整字体版权与许可见 <a href={`${base}/fonts/NOTICE.md`}>字体声明（NOTICE.md）</a>。旅行参考图均保留原作者与协议标注，影片与雪豹素材在相应页面注明。</p>
     </section>
   </article>
 </Base>
@@ -62,8 +73,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
 
   .about-section {
-    margin-top: 44px;
-    padding-top: 28px;
+    margin-top: 40px;
+    padding-top: 26px;
     border-top: 1px solid var(--line);
   }
 

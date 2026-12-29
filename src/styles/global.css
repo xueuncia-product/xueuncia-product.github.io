@@ -1,15 +1,15 @@
 :root {
-  /* Sky Day (云端 · 日间基准) — Uncia Editorial Studio */
-  --paper: #FAF8F4;
+  /* S1 晴空云端 */
+  --paper: #ffffff;
   --bg: var(--paper);
   --surface: #FFFFFF;
   --chip: #FFFFFF;
-  --surface-hover: #F3EFE8;
-  --ink: #181C24;
-  --mute: #5F6673;
+  --surface-hover: #f0f7ff;
+  --ink: #112c52;
+  --mute: #496582;
   --muted: var(--mute);
-  --line: #E5E0D6;
-  --blue: #1E50A2;
+  --line: #cfdfef;
+  --blue: #145fbd;
   --accent-ai: #2558B8;
   --accent-philosophy: #7A5835;
   --accent-methods: #1F7662;
@@ -19,8 +19,8 @@
   --orange: var(--accent-works);
   --violet: var(--accent-works);
   --cyan: var(--accent-ai);
-  --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-sm: 4px;
+  --radius-md: 5px;
   --radius-pill: 999px;
   --shell-width: 1360px;
   --header-height: 56px;
@@ -33,17 +33,17 @@
 body.night,
 body.cosmos {
   /* Cosmos Dark (太极 · 深空暗色) */
-  --paper: #0B101C;
+  --paper: #060e1e;
   --bg: var(--paper);
-  --surface: #131A2B;
-  --chip: #131A2B;
-  --surface-hover: #1A2338;
-  --ink: #E8ECF4;
-  --mute: #9CA8C2;
+  --surface: #0e1c32;
+  --chip: #0e1c32;
+  --surface-hover: #142741;
+  --ink: #eef5ff;
+  --mute: #b1c5e0;
   --muted: var(--mute);
-  --line: #232E47;
-  --blue: #8BB2FF;
-  --accent-ai: #8BB2FF;
+  --line: #304261;
+  --blue: #9acafc;
+  --accent-ai: #9acafc;
   --accent-philosophy: #D7BD8A;
   --accent-methods: #88CBB7;
   --accent-works: #BBACF1;
@@ -53,17 +53,17 @@ body.cosmos {
 :root.ink,
 body.ink {
   /* Ink Paper (水墨 · 宣纸典雅) */
-  --paper: #F4EFE4;
+  --paper: #dce4da;
   --bg: var(--paper);
-  --surface: #FBF8F1;
-  --chip: #FBF8F1;
-  --surface-hover: #ECE5D6;
-  --ink: #262520;
-  --mute: #706A5C;
+  --surface: #f6f3e7;
+  --chip: #f6f3e7;
+  --surface-hover: #eaf0e5;
+  --ink: #23453b;
+  --mute: #425e54;
   --muted: var(--mute);
-  --line: #DBD3C4;
-  --blue: #A84438;
-  --accent-ai: #A84438;
+  --line: #9fac99;
+  --blue: #714d2e;
+  --accent-ai: #714d2e;
   --accent-philosophy: #575642;
   --accent-methods: #566453;
   --accent-works: #775746;

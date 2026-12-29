@@ -104,7 +104,7 @@ function updateReading() {
   const isArticle = document.body.dataset.pageKind === 'article';
 
   /* Smart topbar auto-hide on article pages when scrolling down */
-  const header = document.querySelector('.site-header, .vault-topbar');
+  const header = document.querySelector('.masthead, .site-header, .vault-topbar');
   const menuOpen = menus.some((m) => m.open);
   if (isArticle && header && !menuOpen) {
     if (y < 80) {

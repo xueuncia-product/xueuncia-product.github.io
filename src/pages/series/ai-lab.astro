@@ -22,13 +22,13 @@ const episodeLabel = (order?: number) => {
 <Base
   title={`合集：${seriesName}`}
   description="雪豹 Uncia 用 AI 做产品和视频的实践记录，附创作手记和逐字稿。"
-  active="ai-learning"
+  active="works"
 >
   <header class="page-header">
     <nav class="inline-crumb" aria-label="页面位置">
       <a href={`${base}/`}>首页</a>
       <span aria-hidden="true">/</span>
-      <a href={`${base}/ai-learning/`}>AI 学习</a>
+      <a href={`${base}/works/`}>作品</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">合集 · {seriesName}</span>
     </nav>
@@ -108,7 +108,6 @@ const episodeLabel = (order?: number) => {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
   }
 
   .series-meta {

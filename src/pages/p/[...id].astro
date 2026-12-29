@@ -14,9 +14,9 @@ const { Content, headings } = await render(p);
 const sectionKey = canonicalSection(p.data.section);
 const isVoice = p.data.section === 'voice';
 const s = isVoice
-  ? { key: 'voice', name: '每日口播', en: 'Daily Voice', desc: '每日即兴口播整理：纯文字可阅读版，原始逐字稿与录音加密归档。', color: 'var(--accent-philosophy)' }
+  ? { key: 'notes', name: '随记', en: 'Daily Notes', desc: '日常随记整理：清爽文字可阅读版，原始逐字稿与录音加密归档。', color: 'var(--accent-philosophy)' }
   : SECTIONS.find((section) => section.key === sectionKey)
-  ?? { key: 'blog', name: '博客', en: 'Blog', desc: '文章与月结，按时间排在一起。', color: 'var(--accent-ai)' };
+  ?? { key: 'blog', name: '文章', en: 'Essays', desc: '深度文章与月度复盘，按时间排在一起。', color: 'var(--accent-ai)' };
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
@@ -46,8 +46,8 @@ const minutes = Math.max(1, Math.ceil(plainChars / 400));
 const dateStr = p.data.date.toISOString().slice(0, 10);
 const sectionLink = s.key === 'blog'
   ? `${base}/blog/`
-  : s.key === 'voice'
-  ? `${base}/voice/`
+  : s.key === 'notes'
+  ? `${base}/notes/`
   : `${base}/${s.key}/${['jian-zhouqi', 'moon-ink-mv', 'cijiumen-mv'].includes(p.id) ? '#videos' : ''}`;
 const hasAside = toc.length > 0 || related.length > 0;
 ---
@@ -84,8 +84,12 @@ const hasAside = toc.length > 0 || related.length > 0;
         )}
         {p.data.summary && <p class="article-lead">{p.data.summary}</p>}
         {p.data.topics && p.data.topics.length > 0 && (
-          <div class="voice-topics" aria-label="本期话题">
-            {p.data.topics.map((topic) => <span class="voice-topic-tag">#{topic}</span>)}
+          <div class="voice-topics" aria-label="话题标签">
+            {p.data.topics.map((topic) => (
+              <a class="voice-topic-tag" href={`${base}/notes/?topic=${encodeURIComponent(topic)}`}>
+                #{topic}
+              </a>
+            ))}
           </div>
         )}
         {p.data.audioUrl && (
@@ -172,7 +176,7 @@ const hasAside = toc.length > 0 || related.length > 0;
         <div class="article-end-links">
           {prevInSeries && <a href={`${base}/p/${prevInSeries.id}/`}>← 上一期：{prevInSeries.data.title}</a>}
           {nextPost && (!isAiLab || nextPost.id !== prevInSeries?.id) && <a href={`${base}/p/${nextPost.id}/`}>{nextInSeries ? '下一期' : '下一篇'}：{nextPost.data.title} →</a>}
-          <a href={`${base}/blog/`}>全部博客</a>
+          <a href={`${base}/blog/`}>全部文章</a>
         </div>
       </nav>
     </article>

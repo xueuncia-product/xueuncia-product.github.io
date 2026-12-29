@@ -13,6 +13,8 @@ const stage = pet.querySelector('.companion-stage');
 const restore = pet.querySelector('.companion-restore');
 const speech = pet.querySelector('.companion-speech');
 const frames = [...pet.querySelectorAll('img')];
+// Both buffers must always have a decodable image, even while the companion is folded.
+frames.forEach(frame => { frame.src = new URL('leo_sit.webp', import.meta.url).href; });
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const poses = ['sit', 'look', 'groom', 'yawn', 'lie', 'stretch'];
 const duration = [4000, 4400, 5400, 3400, 8200, 4200];
@@ -167,15 +169,17 @@ const themes = new MutationObserver(() => {
   }
 });
 const mediaSize = new ResizeObserver(scheduleVideoCheck);
-const heroObserver = hero
-  ? new IntersectionObserver(([entry]) => {
-      if (heroVisible !== entry.isIntersecting) {
-        heroVisible = entry.isIntersecting;
-        render();
-        scheduleVideoCheck();
-      }
-    })
-  : null;
+function checkHero() {
+  const box = hero?.getBoundingClientRect();
+  if (!box || box.width < 2) return;
+  const onScreen = box.bottom > 0 && box.top < innerHeight;
+  if (onScreen === heroVisible) return;
+  heroVisible = onScreen;
+  render();
+  scheduleVideoCheck();
+}
+const heroObserver = hero ? new IntersectionObserver(checkHero, { threshold: [0, .01] }) : null;
+if (hero) addEventListener('resize', checkHero);
 
 function observe() {
   themes.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });

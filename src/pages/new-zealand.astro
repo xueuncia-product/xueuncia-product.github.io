@@ -1,4 +1,5 @@
 ---
+import { existsSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 import gallery from '../data/new-zealand-gallery.json';
 
@@ -71,7 +72,9 @@ if (
       <figure id="waterfall-moments" class="travel-film">
         <video controls playsinline preload="none" poster="/media/new-zealand/waterfall-moments.jpg" aria-label="万壑飞泉 · 此行不虚：13 秒瀑布近景原声短片">
           <source src="/media/new-zealand/waterfall-moments.mp4" type="video/mp4" />
-          <track kind="subtitles" src="/media/new-zealand/waterfall-moments.vtt" srclang="zh" label="旅行短句" />
+          {existsSync('public/media/new-zealand/waterfall-moments.vtt') && (
+            <track kind="subtitles" src="/media/new-zealand/waterfall-moments.vtt" srclang="zh" label="旅行短句" />
+          )}
           <p>浏览器无法播放时可<a href="/media/new-zealand/waterfall-moments.mp4">打开视频文件</a>。</p>
         </video>
         <figcaption>

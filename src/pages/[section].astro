@@ -4,6 +4,7 @@ import VideoWorkCard from '../components/VideoWorkCard.astro';
 import bilibiliWorks from '../data/bilibili-works.json';
 import { getCollection } from 'astro:content';
 import { SECTIONS, LEGACY_SECTIONS, canonicalSection } from '../sections';
+import { SERIES_SHOWCASE } from '../data/site-architecture';
 
 export function getStaticPaths() {
   return [
@@ -57,6 +58,7 @@ const siteVideos = [
 ];
 
 const totalVideos = bilibiliWorks.length + siteVideos.length;
+const seriesShowcase = SERIES_SHOWCASE(base);
 const aiThinkingCount = (await getCollection('posts', (p) => !p.data.draft && !p.data.private && p.data.series === 'AI 时代思考')).length;
 const readingMinutes = (body?: string) => Math.max(1, Math.ceil((body || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length / 400));
 ---
@@ -79,8 +81,9 @@ const readingMinutes = (body?: string) => Math.max(1, Math.ceil((body || '').rep
     </div>
     {s.key === 'works' && (
       <nav class="works-jump" aria-label="作品分区跳转">
+        <a href="#series">四大系列 <span>4</span></a>
         <a href="#interactive">互动与旅行 <span>3</span></a>
-        <a href="#videos">视频作品 <span>{totalVideos}</span></a>
+        <a href="#videos">影片归档 <span>{totalVideos}</span></a>
         {articles.length > 0 && <a href="#notes">制作手记 <span>{articles.length}</span></a>}
       </nav>
     )}
@@ -88,7 +91,30 @@ const readingMinutes = (body?: string) => Math.max(1, Math.ceil((body || '').rep
 
   {s.key === 'works' && (
     <>
-      <section id="interactive" class="works-section first-section" aria-labelledby="interactive-title">
+      <section id="series" class="works-section first-section" aria-labelledby="series-title">
+        <div class="works-head">
+          <div>
+            <small class="eyebrow">FOUR FLAGSHIP SERIES</small>
+            <h2 id="series-title">四大视频系列</h2>
+            <p>所有带完整成片、讨论过程与逐字稿的长期栏目统一收拢在这里。</p>
+          </div>
+        </div>
+        <div class="featured-grid series-grid">
+          {seriesShowcase.map((item) => (
+            <a class="showcase-card featured-card" href={item.seriesHref}>
+              <div class="featured-preview preview-photo">
+                <img src={item.featuredCover} alt={item.title} loading="lazy" decoding="async" />
+              </div>
+              <span class="eyebrow">{item.en} · {item.countLabel}</span>
+              <h3>{item.title}</h3>
+              <p>{item.tagline}</p>
+              <span class="text-link">进入系列合集 →</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section id="interactive" class="works-section" aria-labelledby="interactive-title">
         <div class="works-head">
           <div>
             <small class="eyebrow">INTERACTIVE &amp; TRAVEL</small>
@@ -366,13 +392,29 @@ const readingMinutes = (body?: string) => Math.max(1, Math.ceil((body || '').rep
     gap: 20px;
   }
 
+  .series-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px;
+  }
+
+  .series-grid .featured-card {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .series-grid .featured-preview {
+    border: 0;
+    border-radius: 0;
+  }
+
   .featured-card {
     padding: 18px;
   }
 
   .featured-preview {
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     border-radius: 8px;
     overflow: hidden;
     margin-bottom: 14px;
@@ -383,7 +425,7 @@ const readingMinutes = (body?: string) => Math.max(1, Math.ceil((body || '').rep
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
   }
 
   .preview-agent,
