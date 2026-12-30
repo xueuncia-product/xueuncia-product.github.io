@@ -1,0 +1,37 @@
+:root {
+  --accent: var(--blue);
+  --print-radius: 15px;
+  --shade: #12355d20;
+  --highlight: #ecf9ff;
+}
+:root.cosmos { --accent: var(--gold); --print-radius: 9px; --shade: #0006; --highlight:#b6ddff; }
+:root.ink { --accent: #935032; --print-radius: 2px; --shade: #3e361a24; --highlight: #fff3ca; }
+.art-window {
+  position: relative; display:block; isolation: isolate; overflow:hidden; border-radius:var(--print-radius);
+  aspect-ratio:16 / 9; box-shadow:0 4px 16px -7px var(--shade),0 1px 3px var(--shade);
+  transition: transform .52s cubic-bezier(.15,.75,.2,1),box-shadow .45s;
+}
+.art-window::after {
+  content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+  border:1px solid transparent;
+  background:linear-gradient(139deg,#ffffff87,transparent 40%,#142e523d) border-box;
+  mask:linear-gradient(black 0 0) padding-box,linear-gradient(black 0 0); mask-composite:exclude;
+}
+:is(.film,.project,.exhibit,.video-primary):is(:hover,:focus-visible) .art-window { box-shadow:0 17px 31px -9px var(--shade),0 3px 8px var(--shade); }
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  :is(.film,.project,.exhibit,.video-primary):hover .art-window {
+    transform:perspective(900px) translateY(-3px) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg)) scale(1.009);
+  }
+  .travel-art { transition:transform .75s; }
+  a:hover .travel-art { transform:scale(1.047); }
+  :is(.essay,.note-row-link,.entry) { transition:background .26s, color .26s; }
+  :is(.essay,.note-row-link,.entry):hover {
+    background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--surface-hover) 88%,transparent) 55%,transparent);
+  }
+}
+@keyframes arrival { from { opacity:.06; translate:0 14px; } to { opacity:1; translate:0; } }
+@media(prefers-reduced-motion:no-preference) {
+  .arriving { animation:arrival .63s cubic-bezier(.22,.72,.2,1) both; }
+  ::view-transition-group(root) { animation-duration:.48s; animation-timing-function:ease-in-out; }
+  ::view-transition-old(root),::view-transition-new(root) { animation-duration:.48s; }
+}

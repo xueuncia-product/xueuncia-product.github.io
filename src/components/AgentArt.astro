@@ -1,32 +1,53 @@
-<svg viewBox="0 0 640 360" fill="none" aria-hidden="true" class="agent-art">
+---
+const branches = [
+  { x:119, y:97, icon:'M-17-3h34M-17 6h23M-11-13h15M11 6l4 4 8-10', tint:'#67dcf6' },
+  { x:119, y:263, icon:'M-7-11l-11 11 11 11M7-11l11 11-11 11M3-16l-6 32', tint:'#8f96ff' },
+  { x:521, y:97, icon:'M-17 14v-7m11 7v-17m11 17v-30m11 30V-7', tint:'#ffbd78' },
+  { x:521, y:263, icon:'M-13-12L0-17l13 5v11q0 11-13 18-13-7-13-18Z M-6 0l4 4 8-9', tint:'#7ce3bb' },
+];
+---
+<svg viewBox="0 0 640 360" class="agent-art" aria-hidden="true" fill="none">
   <defs>
-    <radialGradient id="bead" cx=".28" cy=".22" r=".89">
-      <stop stop-color="white"/><stop offset=".46" stop-color="currentColor"/><stop offset="1" stop-color="var(--art-a)"/>
-    </radialGradient>
-    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1.1" fill="currentColor" opacity=".34"/></pattern>
+    <pattern id="agent-grid" patternUnits="userSpaceOnUse" width="18" height="18"><circle fill="currentColor" cx="9" cy="9" r="1" opacity=".26"/></pattern>
+    <linearGradient id="agent-key" x2=".2" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="var(--glass)"/></linearGradient>
+    <linearGradient id="agent-silicon" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="var(--light)"/><stop offset=".51" stop-color="var(--hue)"/><stop offset="1" stop-color="var(--dark)"/></linearGradient>
+    <radialGradient id="agent-glow"><stop stop-color="white" stop-opacity=".89"/><stop offset="1" stop-color="var(--light)" stop-opacity="0"/></radialGradient>
+    <filter id="agent-shadow" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="var(--dark)" flood-opacity=".32"/></filter>
   </defs>
-  <g class="orbits" stroke="currentColor">
-    {Array.from({length:7}, (_, i) => (
-      <ellipse cx="320" cy="180" rx={168+i*18} ry={54+i*6} transform={`rotate(${i*27-93} 320 180)`} opacity={i%3===0?.48:.22}/>
-    ))}
-    {Array.from({length:4}, (_, i) => {
-      const a = i*Math.PI*.5+.59, x = 320+196*Math.cos(a), y = 180+124*Math.sin(a);
-      return <g>
-        <path d={`M320 180Q${320+Math.cos(a-.58)*112} ${180+Math.sin(a-.58)*73} ${x} ${y}`} stroke-width="1.5"/>
-        <circle cx={x} cy={y} r="23" fill="url(#bead)" stroke="none"/><circle cx={x} cy={y} r="30" opacity=".5"/>
+  <path d="M0 0H640V360H0Z" fill="url(#agent-grid)"/>
+  <circle cx="320" cy="180" r="185" fill="url(#agent-glow)" opacity=".67"/>
+  {[119,142].map((r,i)=><circle cx="320" cy="180" r={r} stroke="currentColor" stroke-width="1.5" stroke-opacity=".29" stroke-dasharray={i?'1 7':undefined}/>)}
+  {branches.map(({x,y,icon,tint},index)=>{
+    const path = `M${x} ${y} H${x < 300 ? 181 : 459} C${x<300?249:391} ${y} ${x<300?189:451} 180 305 180`;
+    return <g>
+      <path d={path} stroke="var(--hue)" opacity=".2" stroke-width="9"/>
+      <path d={path} stroke="currentColor" stroke-width="2.5"/>
+      <path d={path} stroke="white" stroke-width="2.8" stroke-dasharray="12 124" stroke-linecap="round" class="current" style={`animation-delay:-${index*.42}s`}/>
+      <g transform={`translate(${x} ${y})`}>
+        <rect x="-41" y="-37" width="82" height="82" rx="23" fill="var(--hue)" filter="url(#agent-shadow)" opacity=".75"/>
+        <rect x="-41" y="-42" width="82" height="82" rx="23" fill="url(#agent-key)" stroke="white" stroke-width="2"/>
+        <path d={icon} stroke="var(--dark)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="29" cy="-30" r="5.8" fill={tint} stroke="#fff" stroke-width="2"/>
       </g>
-    })}
-    <circle cx="320" cy="180" r="50" stroke-dasharray="2 5"/><circle cx="320" cy="180" r="42" fill="url(#bead)" stroke="none"/>
-  </g>
-  <g class="ink-only" stroke="currentColor" stroke-width="2">
-    <rect width="640" height="360" fill="url(#dots)" stroke="none"/>
-    {[51,137,223,309].map(y => (
-      <g>
-        <path d={`M132 180 C288 180 205 ${y} 344 ${y}S403 180 516 180`} />
-        <circle cx="344" cy={y} r="22" fill="var(--art-a)"/><circle cx="344" cy={y} r="9" fill="currentColor"/>
-      </g>
-    ))}
-    <circle cx="132" cy="180" r="44" fill="var(--art-a)"/><circle cx="132" cy="180" r="32" fill="currentColor"/>
-    <rect x="495" y="159" width="42" height="42" transform="rotate(45 516 180)" fill="var(--art-a)"/>
+    </g>
+  })}
+  <g transform="translate(320 180)">
+    {['var(--dark)','var(--hue)','url(#agent-silicon)'].map((c,i)=><rect x="-69" y={-55-i*9} rx="26" width="138" height="138" fill={c} filter={i===0?'url(#agent-shadow)':undefined} stroke="#fff" stroke-opacity=".76" stroke-width="1.7"/>)}
+    <rect x="-60" y="-64" rx="20" width="120" height="120" stroke="#fff" stroke-opacity=".38"/>
+    {Array.from({length:6},(_,i)=><ellipse cx="0" cy="-4" rx="38" ry="18" transform={`rotate(${i*30} 0 -4)`} stroke="#fff" stroke-width="2.65" opacity=".91"/>)}
+    <circle cy="-4" r="8.2" fill="#fff"/>
+    <circle cx="48" cy="41" r="3.4" fill="#a6ffda"/>
   </g>
 </svg>
+<style>
+  .agent-art {
+    --hue:#3589e1; --dark:#113979; --light:#84ddff; --glass:#c7e4ff; color:#407dc4;
+    width:100%; height:100%; display:block; background:linear-gradient(132deg,#e5f8ff,#aed4f9 63%,#d8dcff);
+  }
+  :global(.cosmos) .agent-art { --dark:#18356b; --hue:#3862dc; color:#7ec3fe; --glass:#95bdff; background: radial-gradient(ellipse,#39437b,#0f2752 60%,#09172d); }
+  :global(.ink) .agent-art { --dark:#19483e; --light:#a1e3ca; --hue:#39796b; --glass:#bcd2b9; color:#658f80; background:linear-gradient(140deg,#f2eccf,#b4d0ba); }
+  @media(prefers-reduced-motion:no-preference){
+    :global(a:hover) .current { animation: transit 1.7s linear infinite; }
+    @keyframes transit { to { stroke-dashoffset:-136; } }
+  }
+</style>

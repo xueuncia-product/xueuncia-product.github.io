@@ -2,9 +2,11 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import AgentArt from '../components/AgentArt.astro';
+import TravelArt from '../components/TravelArt.astro';
 import Arrow from '../components/Arrow.astro';
 import { SITE_META, SERIES_SHOWCASE, INTERACTIVE_SHOWCASE, CURATED_ESSAYS } from '../data/site-architecture';
 import '../styles/gallery.css';
+import '../styles/landscape.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const series = SERIES_SHOWCASE(base);
@@ -32,13 +34,13 @@ const [first, second] = opening.split('AI');
         <div class="signature">
           <h1 id="name">{SITE_META.brandZh}<span>{SITE_META.brandEn}</span></h1>
           <p><span>{first}<i>AI</i>{second}</span><span>{ending}</span></p>
+          <span class="seal ink-only" aria-hidden="true">雪豹</span>
         </div>
-        <img class="ink-pet ink-only" src={`${base}/media/themes/ink-leo.webp`} alt="山水岸边的雪豹" />
       </div>
     </div>
     <svg class="plane sky-only" viewBox="0 0 568 216" aria-hidden="true" fill="none">
-      <path d="M4 207C49 135 176 182 228 112S164 41 195 107 424 155 520 36" stroke="white" stroke-width="1.6" stroke-dasharray="5 7"/>
-      <path d="M502 21 552 9 524 56 521 33Z" fill="white"/><path d="M521 33 549 11" stroke="#529aee" stroke-width="2"/>
+      <path d="M4 207C111 145 208 201 279 116S232 45 252 94 424 137 520 36" stroke="white" stroke-width="2.5" stroke-dasharray="5 10" stroke-linecap="round"/>
+      <path d="M479 27 560 4 515 71 510 43Z" fill="white"/><path d="M510 43 556 7" stroke="#529aee" stroke-width="2"/>
     </svg>
     <a class="down sky-only" href="#work" aria-label="浏览代表作品">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 2v19m-9-9 9 9 9-9"/></svg>
@@ -63,7 +65,7 @@ const [first, second] = opening.split('AI');
       <div class="films">
         {series.map(item => (
           <a class:list={['film', { lead: item.slug === 'ai-lab' }]} href={item.featuredHref} title={item.featuredSummary}>
-            <img class="poster" src={item.featuredCover} alt={item.featuredTitle} decoding="async" />
+            <div class="art-window"><img class="poster" src={item.featuredCover} alt={item.featuredTitle} decoding="async" /></div>
             <div class="caption">
               <span class="series-name">
                 <svg class="sky-only" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -82,8 +84,8 @@ const [first, second] = opening.split('AI');
     <section class="projects" aria-label="交互实验与旅行">
       {interactive.map(item => (
         <a class="project" href={item.href} title={item.summary}>
-          <div class="project-art">
-            {item.cover ? <div class="travel" role="img" aria-label="新西兰南岛 · 目的地参考图"></div> : <AgentArt />}
+          <div class="project-art art-window">
+            {item.cover ? <TravelArt /> : <AgentArt />}
           </div>
           <div class="project-title">
             <small>{item.cover ? '旅行影像' : item.eyebrow}</small>

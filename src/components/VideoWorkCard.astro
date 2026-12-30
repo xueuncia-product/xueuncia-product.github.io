@@ -14,130 +14,41 @@ const { work } = Astro.props;
 const bilibiliHref = work.bvid ? `https://www.bilibili.com/video/${work.bvid}/` : undefined;
 const href = work.localHref || bilibiliHref;
 const external = !work.localHref;
-const duration = `${Math.floor(work.durationSeconds / 60)}:${String(work.durationSeconds % 60).padStart(2, '0')}`;
+const duration = `${Math.floor(work.durationSeconds / 60)}:${String(work.durationSeconds % 60).padStart(2,'0')}`;
+// Only the black matte baked into these old screenshots is masked. The
+// container, not the natural height of the source, sets the card height.
+const matte: Record<string,string> = {
+  BV1De411A7Pa:'13% 0', BV1P84y1q7MA:'3.5% 0',
+  BV1L5411B7jd:'3.7% 0', BV1sG411a7Ry:'13% 0 0',
+};
 ---
 <article class="video-work" data-bvid={work.bvid}>
-  <a class="video-primary" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
-    <div class="video-cover">
-      <img src={work.cover} alt={`${work.title} · 视频封面`} loading="lazy" decoding="async" />
-      <span>{duration}</span>
+  <a class="video-primary" href={href} title={work.summary} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
+    <div class="video-cover art-window" style={`--still:url("${work.cover}")`}>
+      <img src={work.cover} alt={`${work.title} · 视频封面`} loading="lazy" decoding="async" style={`clip-path:inset(${matte[work.bvid ?? ''] || '0'})`} />
     </div>
-    <div class="video-info">
-      <span class="eyebrow">
-        {work.bvid ? 'B 站作品' : '站内短片'}
-        {work.publishedAt && <> · <time datetime={work.publishedAt}>{work.publishedAt}</time></>}
-      </span>
-      <h3>{work.title}</h3>
-      <p>{work.summary}</p>
-      <span class="text-link">{external ? '去 B 站观看 ↗' : '在本站播放 →'}</span>
-    </div>
+    <h3>{work.title}</h3>
   </a>
-  {work.localHref && bilibiliHref && (
-    <a class="video-bilibili" href={bilibiliHref} target="_blank" rel="noopener noreferrer" aria-label={`在 B 站观看：${work.title}`}>
-      也可在 B 站观看 ↗
-    </a>
-  )}
+  <div class="video-info">
+    {work.publishedAt ? <time datetime={work.publishedAt}>{work.publishedAt}</time> : '站内短片'}
+    <span>{duration}</span>
+    {bilibiliHref && <a href={bilibiliHref} target="_blank" rel="noopener noreferrer" aria-label={`在 B 站观看：${work.title}`}>B 站 ↗</a>}
+  </div>
 </article>
-
 <style>
-  .video-work {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    transition: border-color 0.18s ease, transform 0.18s ease;
-  }
-
-  .video-work:hover {
-    border-color: var(--blue);
-    transform: translateY(-2px);
-  }
-
-  .video-primary {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .video-cover {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    background: #0b121c;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .video-cover img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  .video-cover > span {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    color: #fff;
-    background: rgba(11, 16, 28, 0.78);
-    font: 500 11px/1.4 var(--mono);
-  }
-
-  .video-info {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    padding: 18px 20px;
-  }
-
-  .video-info h3 {
-    font-family: var(--display-font);
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 1.45;
-    margin: 8px 0 8px;
-    overflow-wrap: anywhere;
-    color: var(--ink);
-  }
-
-  :global(html.ink) .video-info h3 {
-    font-weight: 400;
-    font-size: 20px;
-  }
-
-  .video-info p {
-    font: 400 14px/1.7 var(--body-font);
-    color: var(--mute);
-    margin: 0 0 14px;
-  }
-
-  .video-info .text-link {
-    margin-top: auto;
-    font-size: 13.5px;
-  }
-
-  .video-bilibili {
-    display: block;
-    border-top: 1px solid var(--line);
-    padding: 11px 20px;
-    font: 500 12.5px/1.5 var(--ui-font);
-    text-decoration: none;
-    color: var(--blue);
-  }
-
-  .video-primary:hover h3,
-  .video-bilibili:hover {
-    color: var(--blue);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .video-work { transition: none; }
-    .video-work:hover { transform: none; }
+  .video-work { display:flex; flex-direction:column; min-width:0; }
+  .video-primary { color:inherit; text-decoration:none; }
+  .video-cover { width:100%; aspect-ratio:16 / 9; position:relative; overflow:hidden; isolation:isolate; }
+  .video-cover::before { content:""; position:absolute; inset:-13%; background:var(--still) center / cover; filter:blur(14px) saturate(1.26); }
+  .video-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  .video-work h3 { margin:13px 0 8px; font-size:clamp(15px,1.23vw,18px); text-wrap:pretty; font-weight:550; line-height:1.52; transition:color .2s; }
+  .video-work:hover h3 { color:var(--blue); }
+  .video-info { margin-top:auto; display:flex; align-items:center; gap:10px; color:var(--mute); font-size:13px; font-variant-numeric:tabular-nums; }
+  .video-info span { border-inline-start:1px solid var(--line); padding-left:10px; line-height:1; }
+  .video-info a { text-decoration:none; margin-left:auto; }
+  .video-info a:hover { text-decoration:underline; }
+  @media(max-width:620px){
+    .video-info { font-size:12px; gap:6px; flex-wrap:wrap; }
+    .video-info span { padding-left:6px; }
   }
 </style>

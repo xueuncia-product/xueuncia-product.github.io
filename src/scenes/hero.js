@@ -29,6 +29,8 @@ function pause() {
 function fallback() {
   pause();
   stage.removeAttribute('data-live');
+  canvas.style.opacity = canvas.style.filter = '';
+  stage.parentElement.style.removeProperty('--leaf');
   sceneKey = '';
   generation++;
 }
@@ -46,7 +48,7 @@ function tick(now) {
   if (motion.matches) return fallback();
   if (!active()) return;
   try {
-    engine.draw(Math.min((now - (last || now)) / 1000, .05), pointer);
+    engine.draw(Math.min((now - (last || now)) / 1000, .125), pointer);
     last = now;
     if (!stage.hasAttribute('data-live')) stage.dataset.live = root.dataset.theme;
     frame = requestAnimationFrame(tick);
@@ -66,8 +68,8 @@ async function sync() {
   const theme = root.dataset.theme;
   const phase = theme === 'sky' ? root.dataset.phase : '';
   if (!canvas.clientWidth || !canvas.clientHeight) return fallback();
-  const portrait = compact.matches && theme !== 'ink';
-  const aspect = portrait ? (canvas.clientHeight / canvas.clientWidth).toFixed(3) : '';
+  const portrait = compact.matches;
+  const aspect = (canvas.clientHeight / canvas.clientWidth).toFixed(3);
   const key = [theme, phase, portrait, aspect].join('-');
   if (sceneKey === key) {
     if (engine && stage.hasAttribute('data-live') && !frame) frame = requestAnimationFrame(tick);
@@ -106,7 +108,7 @@ hero.addEventListener('pointermove', event => {
 });
 hero.addEventListener('pointerleave', () => { pointer.x = pointer.y = 0; });
 addEventListener('scroll', () => { if (active()) scroll(); }, { passive: true });
-addEventListener('uncia:theme', () => { fallback(); scroll(); sync(); });
+addEventListener('uncia:theme', viewport);
 addEventListener('pagehide', () => { suspended = true; pause(); });
 addEventListener('pageshow', () => { suspended = false; sync(); });
 document.addEventListener('visibilitychange', sync);

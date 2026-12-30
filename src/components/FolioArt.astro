@@ -1,0 +1,33 @@
+---
+const { notebook = false, film = false } = Astro.props;
+---
+<svg class="folio-art" viewBox="0 0 410 168" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="leaf-edge" x1=".03" x2=".9" y2=".65">
+      <stop stop-color="currentColor" stop-opacity=".18"/><stop offset=".5" stop-color="currentColor"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".39"/>
+    </linearGradient>
+  </defs>
+  {film ? <g stroke="url(#leaf-edge)" stroke-width="1.2">
+    {Array.from({length:28}, (_,i)=>(
+      <rect x="118" y="29" width="174" height="110" rx="13" transform={`translate(${(i-14)*6} ${9*Math.cos(i*.27)}) rotate(${i-13.5} 205 84)`} />
+    ))}
+    <path d="M195 63v42l35-21Z" fill="var(--accent)" stroke="none" />
+  </g> : <>
+  <g stroke="url(#leaf-edge)" stroke-width="1.1">
+    {Array.from({length:30},(_,i)=>{
+      const u=i/29;
+      const path=notebook
+        ? `M13 ${82+32*u} Q86 ${77-28*u} 126 ${90+27*u} C225 ${177-23*u} 167 ${71-66*u} 256 ${52-32*u} S336 ${106+31*u} 401 ${43+15*u}`
+        : `M${8+u*86} ${108-u*93} C117 ${85-66*u} 172 ${102-39*u} 203 144 C241 ${102-49*u} 287 ${85-61*u} ${402-u*83} ${108-u*93}`;
+      return <path d={path} />;
+    })}
+  </g>
+  {notebook ? <circle cx="117" cy="51" r="17" fill="var(--accent)" opacity=".65"/> : <path d="M204 21v71M165 55h78" stroke="currentColor" stroke-dasharray="2 5"/>}
+  <path d="M204 37Q204 55 222 55Q204 55 204 73Q204 55 186 55Q204 55 204 37Z" fill="var(--accent)" />
+  </>}
+</svg>
+<style>
+  .folio-art { color:var(--blue); position:absolute; right:2%; top:4%; width:clamp(210px,28vw,398px); height:87%; opacity:.85; z-index:-1; }
+  :global(.ink) .folio-art { color:#2b6251; }
+  @media(max-width:760px){ .folio-art { right:0; top:0; width:42%; height:44%; } }
+</style>

@@ -214,9 +214,23 @@ const hasAside = toc.length > 0 || related.length > 0;
 </Base>
 
 <style>
-  .article-series-pill {
-    margin: 12px 0 0;
+  .public-article .article-heading { margin-bottom:36px; padding-bottom:28px; }
+  .public-article h1 { margin:26px 0 20px; line-height:1.38; text-wrap:pretty; }
+  .public-article .article-lead { font-size:clamp(16px,1.25vw,19px); line-height:1.85; }
+  .public-article .article-stats { font:450 13px/1.6 var(--ui-font); font-variant-numeric:tabular-nums; flex-wrap:wrap; }
+  .public-article .voice-topic-tag { background:transparent; color:var(--blue); text-decoration:none; font-size:13px; padding:5px 11px; transition:background .25s,border-color .25s; }
+  .public-article .voice-topic-tag:hover { border-color:var(--blue); background:var(--surface-hover); }
+  .public-article .voice-topics { margin-top:22px; }
+  .public-article .article-series-pill { margin:0 0 14px; }
+  .public-article .article-end { padding-top:26px; }
+  .public-article .article-end-links { min-width:0; row-gap:16px; }
+  @media(max-width:640px){
+    .public-article h1 { margin:16px 0 14px; }
+    .public-article .article-meta-bar { align-items:flex-start; flex-direction:column; gap:16px; }
+    .public-article .article-stats { font-size:12px; gap:6px; }
+    .public-article .article-heading { margin-bottom:22px; padding-bottom:20px; }
   }
+
 
   .article-series-pill a {
     display: inline-flex;

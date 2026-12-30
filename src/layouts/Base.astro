@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/frame.css';
+import '../styles/materials.css';
 import Mark from '../components/Mark.astro';
 import { SITE_META, PRIMARY_NAV, EXTERNAL_LINKS } from '../data/site-architecture';
 
@@ -19,7 +20,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const activeNav = active === 'voice' ? 'notes'
   : ['ai-learning', 'philosophy', 'methods'].includes(active ?? '') ? 'blog' : active;
 const navItems = PRIMARY_NAV(base);
-const v = 'gallery-20261229';
+const v = 'gallery-20261230';
 const pageTitle = title ? `${title} · ${SITE_META.brandFull}` : SITE_META.brandFull;
 ---
 <!doctype html>
@@ -69,7 +70,15 @@ const pageTitle = title ? `${title} · ${SITE_META.brandFull}` : SITE_META.brand
       document.addEventListener('click', event => {
         const choice = event.target.closest('[data-theme-choice]')?.dataset.themeChoice;
         if (!names.includes(choice)) return;
-        select(choice);
+        if (choice === theme) return;
+        if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.startViewTransition(() => {
+            select(choice);
+            // Resolve type metrics before Chrome takes the incoming snapshot.
+            document.body.getBoundingClientRect();
+            return document.fonts.ready;
+          });
+        } else select(choice);
         const url = new URL(location.href);
         url.searchParams.set('theme', choice);
         history.replaceState(history.state, '', url);
@@ -120,6 +129,7 @@ const pageTitle = title ? `${title} · ${SITE_META.brandFull}` : SITE_META.brand
       </div>
     </header>
     {home ? <slot /> : <main class="wrap"><slot /></main>}
+    <script>import '../scenes/gallery.js';</script>
     <footer class="colophon">
       <div class="foot-inner">
         <a class="wordmark" href={`${base}/`}><Mark />{SITE_META.brandEn}</a>

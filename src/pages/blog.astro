@@ -1,288 +1,138 @@
 ---
 import Base from '../layouts/Base.astro';
+import FolioArt from '../components/FolioArt.astro';
+import Arrow from '../components/Arrow.astro';
 import { getCollection } from 'astro:content';
-import { SECTIONS, canonicalSection } from '../sections';
+import { SECTIONS,canonicalSection } from '../sections';
+import { SERIES_SHOWCASE } from '../data/site-architecture';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-// 文章页只收深度长文、方法论、哲学与月度复盘，彻底剔除高频随记（section === 'voice'）
-const posts = (await getCollection(
-  'posts',
-  (p) => !p.data.draft && !p.data.private && p.data.source !== 'sina' && p.data.section !== 'voice'
-)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const series = SERIES_SHOWCASE(base);
+const posts = (await getCollection('posts',p =>
+  !p.data.draft && !p.data.private && p.data.source !== 'sina' && p.data.section !== 'voice'
+)).sort((a,b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-const items = posts.map((p) => {
-  const secKey = canonicalSection(p.data.section);
-  const section = SECTIONS.find((s) => s.key === secKey);
-  const chars = (p.body || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length;
-  const minutes = Math.max(1, Math.ceil(chars / 400));
-  const isMonthly = p.data.section === 'monthly';
-  return {
-    id: p.id,
-    title: p.data.title,
-    date: p.data.date.toISOString().slice(0, 10),
-    year: p.data.date.toISOString().slice(0, 4),
-    summary: p.data.summary || '',
-    group: isMonthly ? 'monthly' : secKey,
-    label: isMonthly ? '月度复盘' : section?.name ?? '文章',
-    minutes,
-  };
+const items=posts.map(p=>{
+  const sec=canonicalSection(p.data.section);
+  // Series are authored under three different sections.
+  const isFilm=series.some(s=>s.title===p.data.series) || sec==='works';
+  const date=p.data.date.toISOString().slice(0,10);
+  const group=isFilm?'works':sec;
+  const label=isFilm ? p.data.series || '独立影像' :
+    sec==='monthly' ? '月度复盘' : SECTIONS.find(s=>s.key===sec)?.name || '文章';
+  const chars=(p.body||'').replace(/<[^>]+>/g,'').replace(/\s+/g,'').length;
+  return {id:p.id,title:p.data.title,summary:p.data.summary||'',date,year:date.slice(0,4),group,label,minutes:Math.max(1,Math.ceil(chars/400))};
 });
-
-const countOf = (key: string) => (key === 'all' ? items.length : items.filter((i) => i.group === key).length);
-const filters = [
-  { key: 'all', label: '全部', count: countOf('all') },
-  { key: 'ai-learning', label: 'AI 学习', count: countOf('ai-learning') },
-  { key: 'methods', label: '工作方法论', count: countOf('methods') },
-  { key: 'philosophy', label: '哲学思考', count: countOf('philosophy') },
-  { key: 'monthly', label: '月度复盘', count: countOf('monthly') },
-  { key: 'works', label: '创作手记', count: countOf('works') },
-].filter((f) => f.key === 'all' || f.count > 0);
+const years=[...new Set(items.map(item=>item.year))];
+const essays=items.filter(i=>i.group!=='works');
+const count=(group:string)=>group==='all'?essays.length:items.filter(i=>i.group===group).length;
+const filters=[['all','全部长文'],['ai-learning','AI 学习'],['methods','工作方法论'],['philosophy','哲学思考'],['monthly','月度复盘'],['works','影像手记']];
 ---
-
-<Base
-  title="文章"
-  description="雪豹 Uncia 的深度长文、AI 学习方法、哲学思考与月度复盘（不含日常随记）。"
-  active="blog"
->
-  <header class="page-header">
-    <nav class="inline-crumb" aria-label="页面位置">
-      <a href={`${base}/`}>首页</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">文章</span>
-    </nav>
-    <div class="page-header-top">
-      <div>
-        <small class="eyebrow">ESSAYS &amp; METHODS</small>
-        <h1>文章</h1>
-        <p>系统整理过的 AI 学习指南、工作方法论、哲学思考与月度复盘。日常灵感与短记另收在「随记」，更早文字见旧时光归档。</p>
-      </div>
-      <span class="page-header-stat" data-blog-count>共 {items.length} 篇深度文章</span>
+<Base title="文章" description="雪豹 Uncia 的 AI 学习指南、工作方法、哲学思考与月度复盘。" active="blog">
+  <header class="page-header folio-head">
+    <nav class="inline-crumb" aria-label="页面位置"><a href={`${base}/`}>首页</a><span aria-hidden="true">/</span><span aria-current="page">文章</span></nav>
+    <h1>文章</h1>
+    <p>学 AI，做产品，也写下每月回头看时想明白的事。</p>
+    <div class="index-meta"><span data-blog-count aria-live="polite">{essays.length} 篇长文</span>
+      <a href={`${base}/notes/`}>随记 <Arrow /></a><a href={`${base}/old-days/`}>旧时光 <Arrow /></a>
     </div>
+    <FolioArt />
   </header>
-
-  <section class="starter-strip" aria-label="推荐从这里入门">
-    <a class="showcase-card starter-card" href={`${base}/p/ai-start/`}>
-      <span class="eyebrow">01 · 入门必读</span>
-      <h2>AI 入门：从聊天走向共创</h2>
-      <p>从已有材料出发，拆问题、做初稿，再用判断和验收把协作接起来。</p>
-      <span class="text-link">阅读全文 →</span>
-    </a>
-    <a class="showcase-card starter-card" href={`${base}/p/ai-workflows/`}>
-      <span class="eyebrow">02 · 进阶工作流</span>
-      <h2>AI 进阶：把工具连成可验收的工作流</h2>
-      <p>画图、纪要、数据与自动化：六种高频工作流都从清晰的输入和完成条件开始。</p>
-      <span class="text-link">阅读全文 →</span>
-    </a>
-  </section>
-
   <div class="blog-toolbar">
     <div class="blog-tabs" role="group" aria-label="按主题筛选">
-      {filters.map((f, idx) => (
-        <button type="button" data-filter={f.key} aria-pressed={idx === 0 ? 'true' : 'false'}>
-          {f.label} <span class="tab-count">{f.count}</span>
+      {filters.filter(([key])=>count(key)).map(([key,label])=>(
+        <button type="button" data-filter={key} aria-pressed={key==='all'?'true':'false'}>
+          {label}<span class="tab-count">{count(key)}</span>
         </button>
       ))}
     </div>
-    <div class="blog-actions">
-      <label class="blog-search">
-        <span class="sr-only">搜索文章标题或摘要</span>
-        <input type="search" data-blog-search placeholder="搜索标题或关键词…" />
-      </label>
-      <a class="blog-archive-pill" href={`${base}/notes/`}>去翻随记 →</a>
-      <a class="blog-archive-pill" href={`${base}/old-days/`}>旧时光归档 →</a>
-    </div>
+    <input type="search" data-blog-search placeholder="搜索标题或摘要" aria-label="搜索标题或摘要" />
   </div>
-
-  <ul class="editorial-list blog-list">
-    {items.map((item) => (
-      <li data-group={item.group} data-search={`${item.title} ${item.summary} ${item.label}`.toLocaleLowerCase()}>
-        <a class="editorial-row" href={`${base}/p/${item.id}/`}>
-          <time class="editorial-date" datetime={item.date}>{item.date}</time>
-          <span class="editorial-badge">{item.label}</span>
-          <div class="editorial-main">
-            <span class="editorial-title">{item.title}</span>
-            {item.summary && <span class="editorial-summary">{item.summary}</span>}
-          </div>
-          <span class="editorial-right">
-            <span>{item.minutes} min</span>
-            <span class="editorial-arrow" aria-hidden="true">→</span>
-          </span>
-        </a>
-      </li>
+  <div class="annual-list">
+    {years.map(year=>(
+      <section class="year-block" data-year={year}>
+        <h2>{year}</h2>
+        <div class="entries">
+          {items.filter(item=>item.year===year).map(item=>(
+            <a class="entry" href={`${base}/p/${item.id}/`} data-group={item.group} hidden={item.group==='works'}
+              data-search={`${item.date} ${item.title} ${item.summary} ${item.label}`.toLocaleLowerCase()}>
+              <div class="dateline"><span>{item.label}</span><time datetime={item.date}>{item.date.slice(5).replace('-','.')}</time><span>{item.minutes} 分钟</span></div>
+              <h3>{item.title}</h3>
+              {item.summary && <p>{item.summary}</p>}
+              <Arrow />
+            </a>
+          ))}
+        </div>
+      </section>
     ))}
-  </ul>
-  <p class="empty-state" data-blog-empty hidden>没有找到匹配的文章，换个关键词或切回「全部」试试。</p>
+  </div>
+  <p class="empty-state" data-blog-empty hidden>没找到匹配的文章，可以换个关键词再试。</p>
 </Base>
-
 <style>
-  .starter-strip {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-    margin-bottom: 28px;
+  .blog-toolbar,.blog-tabs { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+  .blog-toolbar { justify-content:space-between; margin-bottom:34px; gap:18px; }
+  .blog-tabs button { display:flex; align-items:baseline; gap:7px; font-size:14px; padding:8px 14px; border-radius:24px; color:var(--mute); background:transparent; border:1px solid var(--line); transition:color .25s,background .25s,border-color .25s; }
+  .blog-tabs button:hover { border-color:var(--blue); color:var(--blue); }
+  .blog-tabs [data-filter=works] { border-style:dashed; }
+  .blog-tabs button[aria-pressed=true] { color:var(--paper); background:var(--ink); border-color:var(--ink); }
+  .tab-count { font-size:12px; font-variant-numeric:tabular-nums; }
+  .blog-toolbar input { width:235px; }
+  .year-block { display:grid; grid-template-columns:16% minmax(0,1fr); gap:3%; border-top:1px solid var(--line); padding:0 0 48px; }
+  .year-block h2 { font:400 clamp(42px,4.6vw,68px)/1 'Newsreader',serif; margin:34px 0 0; color:var(--accent); letter-spacing:-.035em; align-self:start; position:sticky; top:calc(var(--mast) + 26px); }
+  .entries { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:6%; }
+  .entry { position:relative; overflow-wrap:anywhere; color:inherit; padding:34px 0 32px; border-bottom:1px solid var(--line); text-decoration:none; }
+  .entry h3 { margin:14px 0 10px; font-size:clamp(19px,1.52vw,24px); line-height:1.52; font-weight:590; text-wrap:pretty; transition:color .2s; }
+  .entry p { margin:0; font-size:15px; line-height:1.85; color:var(--mute); }
+  .entry :global(svg) { position:absolute; top:35px; right:3px; color:var(--accent); transition:transform .34s; }
+  .entry:hover :global(svg) { transform:translate(3px,-3px); }
+  .entry:hover h3 { color:var(--blue); }
+  .dateline { display:flex; align-items:baseline; gap:14px; color:var(--mute); font-size:13px; font-variant-numeric:tabular-nums; }
+  .dateline span:first-child { color:var(--blue); font-weight:550; }
+  .entries:has(.entry:not([hidden]):only-child) { grid-template-columns:1fr; }
+  @media(max-width:900px){
+    .year-block { grid-template-columns:1fr; gap:0; padding-bottom:26px; }
+    .year-block h2 { position:static; margin-top:27px; }
+    .blog-toolbar input { width:100%; }
   }
-
-  .starter-card h2 {
-    margin: 8px 0 6px;
-    font-size: 19px;
-  }
-
-  .blog-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 14px 20px;
-    margin-bottom: 14px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .blog-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .blog-tabs button {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--mute);
-    padding: 6px 14px;
-    font: 500 13px/1.4 var(--ui-font);
-    cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-  }
-
-  .blog-tabs button:hover {
-    color: var(--ink);
-    border-color: var(--mute);
-  }
-
-  .blog-tabs button[aria-pressed='true'] {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper);
-  }
-
-  :global(html.ink) .blog-tabs button[aria-pressed='true'] {
-    border-color: var(--blue);
-    background: var(--blue);
-    color: var(--paper);
-  }
-
-  :global(html.cosmos) .blog-tabs button[aria-pressed='true'] {
-    border-color: var(--blue);
-    background: var(--blue);
-    color: #0B101C;
-  }
-
-  .tab-count {
-    font: 500 11px/1 var(--mono);
-    opacity: 0.72;
-  }
-
-  .blog-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .blog-search input {
-    width: 220px;
-    padding: 6px 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--ink);
-    font: 400 13px/1.5 var(--ui-font);
-  }
-
-  .blog-search input::placeholder {
-    color: var(--mute);
-  }
-
-  .blog-archive-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 14px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--blue);
-    font: 500 13px/1.4 var(--ui-font);
-    text-decoration: none;
-    white-space: nowrap;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-
-  .blog-archive-pill:hover {
-    border-color: var(--blue);
-    background: var(--surface-hover);
-  }
-
-  .blog-list li[hidden] {
-    display: none;
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-
-  @media (max-width: 720px) {
-    .starter-strip {
-      grid-template-columns: 1fr;
-    }
-    .blog-actions {
-      width: 100%;
-    }
-    .blog-search {
-      flex: 1;
-    }
-    .blog-search input {
-      width: 100%;
-    }
+  @media(max-width:720px){
+    .entries { grid-template-columns:1fr; }
+    .entry { padding:21px 0; }
+    .entry :global(svg) { top:23px; }
+    .entry h3 { margin:8px 0; }
+    .entry p { font-size:14px; }
+    .blog-tabs { gap:8px; }
+    .blog-tabs button { padding:7px 11px; font-size:13px; }
   }
 </style>
-
 <script>
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
-  const rows = Array.from(document.querySelectorAll<HTMLLIElement>('.blog-list li'));
-  const searchInput = document.querySelector<HTMLInputElement>('[data-blog-search]');
-  const countEl = document.querySelector<HTMLElement>('[data-blog-count]');
-  const emptyEl = document.querySelector<HTMLElement>('[data-blog-empty]');
-  let activeFilter = 'all';
-
-  function apply() {
-    const q = (searchInput?.value || '').trim().toLocaleLowerCase();
-    let visible = 0;
-    rows.forEach((row) => {
-      const matchGroup = activeFilter === 'all' || row.dataset.group === activeFilter;
-      const matchSearch = !q || (row.dataset.search || '').includes(q);
-      const show = matchGroup && matchSearch;
-      row.hidden = !show;
-      if (show) visible++;
+  const tabs=Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const entries=document.querySelectorAll<HTMLAnchorElement>('.annual-list .entry');
+  const groups=document.querySelectorAll<HTMLElement>('.year-block');
+  const search=document.querySelector<HTMLInputElement>('[data-blog-search]')!;
+  const count=document.querySelector<HTMLElement>('[data-blog-count]')!;
+  const empty=document.querySelector<HTMLElement>('[data-blog-empty]')!;
+  const initial=new URLSearchParams(location.search).get('view');
+  let filter=tabs.some(item=>item.dataset.filter===initial)?initial:'all';
+  function apply(){
+    const q=search.value.trim().toLocaleLowerCase();
+    let visible=0;
+    entries.forEach(item=>{
+      const matches=filter==='all' ? item.dataset.group!=='works' : item.dataset.group===filter;
+      item.hidden=!matches || !(item.dataset.search||'').includes(q);
+      if(!item.hidden) visible++;
     });
-    if (countEl) countEl.textContent = `显示 ${visible} / ${rows.length} 篇`;
-    if (emptyEl) emptyEl.hidden = visible > 0;
+    groups.forEach(group=>group.hidden=!group.querySelector('.entry:not([hidden])'));
+    count.textContent=visible+(filter==='works'?' 篇影像手记':' 篇长文');
+    empty.hidden=visible!==0;
+    tabs.forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.filter===filter)));
   }
-
-  tabs.forEach((button) =>
-    button.addEventListener('click', () => {
-      activeFilter = button.dataset.filter || 'all';
-      tabs.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-      apply();
-    })
-  );
-  searchInput?.addEventListener('input', apply);
+  tabs.forEach(tab=>tab.addEventListener('click',()=>{
+    filter=tab.dataset.filter || 'all';
+    const url=new URL(location.href);
+    if(filter==='all') url.searchParams.delete('view'); else url.searchParams.set('view',filter);
+    history.replaceState(history.state,'',url);
+    apply();
+  }));
+  search.addEventListener('input',apply);
+  apply();
 </script>

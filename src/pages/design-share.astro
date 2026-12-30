@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import DesignShareDeck from '../components/DesignShareDeck.astro';
+import { talkTitle } from '../data/design-share';
+import '../styles/design-share.css';
+---
+<Base title={talkTitle} active="works" pageKind="design-share"
+  description="一次给设计团队的互动分享。用九套真实首页方案，练习和 AI 一起做判断。">
+  <DesignShareDeck />
+</Base>

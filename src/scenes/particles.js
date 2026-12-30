@@ -50,7 +50,7 @@ export function particles(view, count, sample, order, additive = true) {
         gl_FragColor = vec4(light, intensity);
       }`,
     blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-    depthTest: false, depthWrite: false, transparent: true,
+    depthTest: true, depthWrite: false, transparent: true,
   });
   const cloud = new THREE.Points(geometry,material);
   cloud.renderOrder = order;

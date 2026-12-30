@@ -1,0 +1,39 @@
+---
+const trail=[[91,194],[155,225],[220,256],[284,225],[349,194],[284,163],[220,132],[284,101],[349,70],[414,101],[479,132]];
+---
+<svg viewBox="0 0 640 360" class="game-art" aria-hidden="true">
+  <defs>
+    <linearGradient id="tile" x2=".4" y2="1"><stop stop-color="#fffad3"/><stop offset="1" stop-color="#ffd68a"/></linearGradient>
+    <radialGradient id="pawn" cx=".24" cy=".2" r=".89"><stop stop-color="#ffcca9"/><stop offset=".53" stop-color="#ff6f44"/><stop offset="1" stop-color="#b12734"/></radialGradient>
+    <filter id="ground" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="1" dy="18" stdDeviation="13" flood-color="#113443" flood-opacity=".5"/></filter>
+    <pattern id="map" width="128" height="62" patternUnits="userSpaceOnUse"><path d="M0 31 64 0l64 31-64 31Z" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="1.4"/></pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#map)"/>
+  <g filter="url(#ground)">
+    {trail.map(([x,y],i)=><g transform={`translate(${x} ${y})`}>
+      <path d="M-60 0v21L0 50l60-29V0Z" fill="#996548"/>
+      <path d="M-60 0v21L0 50V16Z" fill="#d49d63"/>
+      <path d="M-60 0 0-29 60 0 0 29Z" stroke="#fff0cf" stroke-width="2" fill={i%5?'url(#tile)':'#fe925f'}/>
+      <ellipse rx="10" ry="5.6" fill="#a46341"/>
+    </g>)}
+  </g>
+  {[[120,119,1.06],[151,138,.68],[379,293,.9],[416,266,1.19],[513,246,.65],[563,148,1.04],[75,131,.66]].map(([x,y,s])=>
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse rx="22" ry="11" fill="#183e51" opacity=".3"/><path d="M-5 2V-23H6V2Z" fill="#965436"/>
+      <path d="M0-78 27-21Q0-3-26-21Z" fill="#157164"/><path d="M0-78V-13Q-15-13-26-21Z" fill="#5ade97"/>
+      <path d="M0-85 21-38Q0-25-21-38Z" fill="#39ad84"/><path d="M0-85V-32Q-13-32-21-38Z" fill="#aaf3ab"/>
+    </g>)}
+  <g transform="translate(220 254)">
+    <ellipse rx="31" ry="13" cy="5" fill="#6a3627" opacity=".42"/>
+    <path d="M-14-61Q-16-26-31-7Q0 17 31-7Q15-26 14-61Z" fill="url(#pawn)"/>
+    <circle r="28" cy="-65" fill="url(#pawn)"/>
+  </g>
+  <path d="M479 134V31" stroke="#fff2d8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M481 32 552 53 481 77Z" fill="#f94939"/><circle cx="479" cy="30" r="6" fill="#fff3be"/>
+  {[[208,56],[544,203],[327,294],[65,70],[519,288],[398,165]].map(([x,y])=><path transform={`translate(${x} ${y})`} d="M0-13 3-3 12 0 3 3 0 13-3 3-12 0-3-3Z" fill="#fff9bd"/>)}
+</svg>
+<style>
+  .game-art { display:block; width:100%; height:100%; background:linear-gradient(145deg,#73cbee,#238cae 60%,#225596); }
+  :global(.cosmos) .game-art { background:linear-gradient(145deg,#5b57a4,#182659 70%); }
+  :global(.ink) .game-art { background:linear-gradient(145deg,#98c5a4,#347968 75%); }
+</style>

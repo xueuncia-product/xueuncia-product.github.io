@@ -1,224 +1,218 @@
 import * as THREE from 'three';
 import { particles } from './particles.js';
+import { noiseGLSL, vertex, skyPass, color } from './atmosphere.js';
+import { mountains } from './mountains.js';
 
-function heavens(view, cx, cy) {
-  const {scene, width:w, height:h, mobile, distance:d, scaleAt, sheet} = view;
-  // Distant glow and the diagonal band of the Milky Way.
-  const glow = sheet(null,-w*.16,-h*.16,w*1.32,h*1.32,-d*.89,{
-    fragment: `vec2 q = vec2(p.x,1.-p.y)*1.32-.16;
-      vec2 center = q-vec2(${(cx/w).toFixed(4)},${(cy/h).toFixed(4)});
-      float lane = q.y+q.x*.82-1.;
-      vec2 snow = q-vec2(.43,.81);
-      vec3 sky = vec3(.016,.043,.104)
-        + vec3(.061,.207,.368)*exp(-dot(center,center)*10.)
-        + vec3(.056,.118,.216)*exp(-lane*lane*59.)
-        + vec3(.215,.285,.403)*exp(-dot(snow,snow)*54.);
-      sky += .005*sin(dot(gl_FragCoord.xy,vec2(11.75,47.16)));
-      c = vec4(sky,1.);`,
-  });
-  glow.renderOrder = -5000;
-  const stars = particles(view, mobile ? 3600 : 10100, (i,r,g) => {
-    const u = r()*1.24-.12;
-    const v = i%2 ? r()*1.24-.12 : .98-u*.83+g()*.075;
-    const z = -(.18+r()*.7)*d;
-    const flash = i < (mobile ? 35 : 81);
-    const size = flash ? (mobile ? 10 : 15)*(1+r()*1.5) : (.52 + 2.45*r()**6);
-    const lum = flash ? .98 : .07 + .52*r();
-    return [(u-.5)*w*scaleAt(z), (.5-v)*h*scaleAt(z), z, size,
-      lum*.78, lum*.9, lum];
-  }, -4000);
-  scene.add(stars);
-
-  if (!mobile) {
-    const paths = [
-      [[43,129],[141,184],[190,155],[288,169],[358,249],[435,202],[370,160],[288,169]],
-      [[1173,602],[1154,544],[1262,488],[1331,515],[1368,479],[1348,440],[1262,488]],
-      [[400,622],[466,541],[559,527],[570,474],[661,451]],
-    ];
-    const nodes = paths.flat();
-    for (const points of paths) {
-      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points.map(([x,y]) =>
-        new THREE.Vector3(x-w/2,h/2-y,0))), new THREE.LineBasicMaterial({
-        color:0x9ec3ee, transparent:true, opacity:.33, depthWrite:false,
-      }));
-      line.renderOrder = -3800;
-      view.place(line,w/2,h/2,-d*.29);
+function heavens(view,cx,cy) {
+  const {width:w,height:h,distance:d,mobile}=view;
+  skyPass(view,`
+    uniform vec2 aspect,center;
+    void main(){
+      vec3 r=normalize(ray);
+      vec2 p=r.xy/-r.z*aspect;
+      vec2 q=(p-center)*vec2(1.35,1.);
+      vec3 uv=vec3(q.x*3.,q.y*4.,2.+.003*clock);
+      float vapor = fbm(uv*2.+fbm(uv*3.2)*2.);
+      float lane = p.y-.65*p.x+.041+.28*(vapor-.5);
+      float path = exp(-lane*lane*34.);
+      float lace = fbm(uv*7.+3.*vapor);
+      vec3 c=vec3(.013,.032,.081);
+      c+=vec3(.029,.104,.207)*exp(-dot(q,q)*3.4);
+      c+=vec3(.065,.15,.32)*path*(.36+vapor)*smoothstep(.22,.72,lace);
+      c+=vec3(.18,.103,.15)*pow(vapor,3.)*path;
+      c+=vec3(.17,.28,.44)*exp(-pow(abs(p.y+.326)*7.,2.))*(.55+.45*lace);
+      gl_FragColor=vec4(c+.006*grain(gl_FragCoord.xy),1.);
+    }`,{aspect:{value:new THREE.Vector2(d/w,d/h)},center:{value:new THREE.Vector2(cx/w-.5,.5-cy/h)}},480000);
+  const stars = particles(view,mobile?3400:10500,(i,r,g)=>{
+    const u=r()*1.38-.69;
+    const v=i%2 ? r()*1.48-.74 : u*.66-.04+g()*.073;
+    const z=-(.27+r()*1.34)*d;
+    const s=view.scaleAt(z);
+    const large=i%149===0;
+    const light=large ? .8+r()*.5 : .11+.66*r();
+    const warm=i%7===0;
+    return [u*w*s,v*h*s,z,(large?7+r()*20:.42+1.52*r()**5)*s,
+      light*(warm?1:.72),light*.86,light*(warm?.67:1)];
+  },-700);
+  view.scene.add(stars);
+  if(!mobile) {
+    for(const path of [
+      [[-30,202],[84,154],[141,196],[224,128],[304,153],[359,217],[438,181],[385,131],[304,153]],
+      [[1225,578],[1296,567],[1350,490],[1371,431],[1277,407],[1300,453],[1350,490]],
+      [[47,605],[105,538],[180,583],[304,560],[356,587]]
+    ]){
+      const points=path.map(([x,y])=>new THREE.Vector3(x-w*.5,h*.5-y,0));
+      const wire = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),
+        new THREE.LineBasicMaterial({color:color('#6babe3'),transparent:true,opacity:.28,depthWrite:false}));
+      view.place(wire,w*.5,h*.5,-.32*d);
+      const dots=particles(view,points.length,i=>[...points[i].toArray(),i%2?12:21,.64,.8,.99],-680);
+      view.place(dots,w*.5,h*.5,-.32*d);
     }
-    const constellation = particles(view,nodes.length,i => {
-      const [x,y] = nodes[i];
-      return [x-w/2,h/2-y,0,14,.8,.9,1];
-    },-3750);
-    view.place(constellation,w/2,h/2,-d*.29);
   }
-  return time => { stars.material.uniforms.clock.value = time; };
+  return t=>{stars.material.uniforms.clock.value=t};
 }
 
-// The engraved reticle is a single transparent texture on the reference
-// plane. The ecliptic and equator are separate, inclined 3D circles.
-function reticle(mobile) {
-  const surface = document.createElement('canvas');
-  const res = mobile ? 1024 : 1800;
-  surface.width = surface.height = res;
-  const c = surface.getContext('2d');
-  c.translate(res/2,res/2);
-  c.scale(res/760,res/760);
-  function line(a,b,color,width) {
-    c.strokeStyle = color; c.lineWidth = width;
-    c.beginPath(); c.moveTo(0,-a); c.lineTo(0,-b); c.stroke();
-  }
-  for (const radius of [308,291,284,271,255,235,217,187,156,145,116]) {
-    c.lineWidth = mobile ? 1.5 : 1;
-    c.strokeStyle = [235,255,156].includes(radius) ? '#efcf9785' : '#a7cffb66';
-    c.setLineDash([156,187,255].includes(radius) ? [2,6] : []);
-    c.beginPath(); c.arc(0,0,radius,0,Math.PI*2); c.stroke();
-  }
-  c.setLineDash([]);
-  for (let i=0;i<360;i++) {
-    const major = i%5 === 0;
-    if (major || !mobile || i%2 === 0) line(290,290-(i%30===0 ? 18 : major ? 10 : 4),major ? '#f2d295' : '#abcefa98',mobile ? 1.8 : .95);
-    if (i%30===0) line(308,324,'#98bcea99',1.1);
-    if (i%45===0) line(265,13,'#89baff48',.95);
-    c.rotate(Math.PI/180);
-  }
-  c.textAlign = 'center'; c.textBaseline = 'middle';
-  for (let i=0;i<12;i++) {
-    const angle = i*Math.PI/6;
-    const cardinal = i%3===0;
-    c.fillStyle = cardinal ? '#f7d194' : '#d3e5fb';
-    c.font = (mobile ? (cardinal ? 22 : 18) : (cardinal ? 14 : 12))+'px "JetBrains Mono",monospace';
-    c.fillText(cardinal ? 'NESW'[i/3] : String(i*30).padStart(3,'0')+'°',Math.sin(angle)*339,-Math.cos(angle)*339);
-  }
-  const map = new THREE.CanvasTexture(surface);
-  map.colorSpace = THREE.SRGBColorSpace;
-  const dial = new THREE.Mesh(new THREE.PlaneGeometry(760,760),new THREE.MeshBasicMaterial({
-    map,transparent:true,depthWrite:false,
-  }));
-  dial.renderOrder = -1050;
-  return dial;
-}
-
-function orbit(parent, radius, tilt, roll, alpha) {
-  const axes = new THREE.Group();
-  axes.rotation.order = 'ZXY';
-  axes.rotation.set(tilt,0,roll);
-  const path = new THREE.EllipseCurve(0,0,radius,radius).getPoints(288);
-  const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(path),
-    new THREE.LineBasicMaterial({color:0xa6ccff, transparent:true, opacity:alpha, depthWrite:false}));
-  ring.renderOrder = -800;
-  axes.add(ring);
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(3.6,16,10),new THREE.MeshBasicMaterial({
-    color:0xffdc9c, transparent:true, depthWrite:false,
-  }));
-  moon.renderOrder = -780;
-  axes.add(moon);
-  parent.add(axes);
-  return (t,x,y) => {
-    axes.rotation.z = roll + .12*Math.sin(t*.08);
-    axes.rotation.x = tilt + .055*Math.sin(t*.13) + .045*y;
-    axes.rotation.y = .16*Math.sin(.06*t)+.06*x;
-    moon.position.set(radius*Math.cos(t+roll),radius*Math.sin(t+roll),0);
-  };
-}
-
-function galaxy(view, parent, size) {
-  const count = view.mobile ? 17400 : 49000;
+// Integrate two intertwined dust lanes through a tilted ellipsoid. The
+// camera is transformed into the disc's frame, including its orbital motion.
+function galaxy(view,system,size) {
   const disc = new THREE.Group();
-  parent.add(disc);
-  const arms = particles(view,count,(i,r,g) => {
-    const warm = i%2;
-    const t = r()**.84;
-    const angle = warm*Math.PI - 2.9 + 5.05*t**.76;
-    const radius = 7 + t*190;
-    const spread = (g()*19 + Math.sin(17*t)*5)*Math.sin(t*2.9);
-    const x = Math.cos(angle)*(radius+.79*spread)+g()*4;
-    const y = -Math.sin(angle)*(radius+spread)+g()*7;
-    const z = g()*(4+8*(1-t));
-    const magnitude = (.15+.9*r())*(1-t*.91)*(view.mobile ? .72 : .91);
-    const temp = r()*.3;
-    const diameter = (1.04 + 1.34*r()**3) * (view.mobile ? .78 : 1);
-    return [x,y,z,diameter, (warm ? 1 : .28+temp)*magnitude,
-      (.57+temp)*magnitude, (warm ? .32+temp : 1)*magnitude];
-  }, -670);
-  disc.add(arms);
-  const jewels = [[0,0,90],[106,61,34],[-183,-77,31],[64,-139,19]];
-  const core = particles(view,jewels.length,i => {
-    const [x,y,s] = jewels[i];
-    return [x,y,0,s*size,1.5,1.32,1.1];
-  }, -655);
-  disc.add(core);
-  return (t,x,y) => {
-    arms.material.uniforms.clock.value = t;
-    disc.rotation.x = .32 + .12*y;
-    disc.rotation.y = .18 + .12*x;
-    disc.rotation.z = t*.048;
+  const eye = new THREE.Vector3();
+  system.add(disc);
+  const nebula = new THREE.Mesh(new THREE.SphereGeometry(1,64,48),new THREE.ShaderMaterial({
+    uniforms:{...view.air,eye:{value:eye}},
+    vertexShader:`varying vec3 local;
+      void main(){ local=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader:noiseGLSL+`
+      uniform vec3 eye;
+      varying vec3 local;
+      void main(){
+        vec3 d=normalize(local-eye);
+        float len=-2.*dot(local,d);
+        vec3 sum=vec3(0.);
+        for(int i=0;i<14;i++){
+          vec3 p=local+len*d*(float(i)+.5+.66*grain(gl_FragCoord.xy))/14.;
+          float r=length(p.xy);
+          float haze=cloudNoise(p*6.1+vec3(.016*clock,1.,3.));
+          float a=atan(p.y,p.x)+6.95*pow(r,.76)-2.94 + 1.45*(haze-.5);
+          float wave=sin(a);
+          float lane=exp(-16.*wave*wave*r);
+          float gas=exp(-p.z*p.z*4.8)*(1.-smoothstep(.32,.96,r));
+          float filaments=smoothstep(.33,.77,cloudNoise(p*17.+1.58*haze));
+          vec3 tone=mix(vec3(.21,.58,1.),vec3(1.,.57,.21),smoothstep(-.7,.7,cos(a)));
+          sum+=tone*gas*(.045+.61*lane)*(.15+1.28*filaments)*(.28+.8*haze);
+          sum+=vec3(1.,.84,.66)*exp(-r*r*82.-p.z*p.z*3.)*.52;
+        }
+        gl_FragColor=vec4(sum*len*.15,1.);
+      }`,
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending
+  }));
+  nebula.scale.set(241,241,68);
+  nebula.renderOrder=-510;
+  disc.add(nebula);
+  const stars=particles(view,view.mobile?14800:34100,(i,r,g)=>{
+    const warm=i%2;
+    const u=r()**.86, rad=5+u*200, a=2.94+warm*Math.PI-6.95*(rad/241)**.76;
+    const spread=(.6+u)*g()*11;
+    const lum=(.21+r()*.79)*(1.03-.9*u)*.94;
+    const s=(.68+1.59*r()**4)*size;
+    return [Math.cos(a)*(rad+spread)+g()*3,Math.sin(a)*(rad+spread)+g()*3,g()*(5+8*(1-u)),s,
+      (warm?1:.38)*lum,(.53+r()*.29)*lum,(warm?.41:1)*lum];
+  },-500);
+  disc.add(stars);
+  const embers=particles(view,46,(i,r)=>{
+    if(!i) return [0,0,0,115*size,1.45,1.28,1.07];
+    const rad=r()*182, a=2.94+i%2*Math.PI-6.95*(rad/241)**.76;
+    return [rad*Math.cos(a),rad*Math.sin(a),r()*21, (15+18*r())*Math.max(.84,size),1,.89,.71];
+  },-490);
+  disc.add(embers);
+  return (t,x,y)=>{
+    disc.rotation.set(.4+.16*y,-.19+.16*x,t*.06+.28);
+    stars.material.uniforms.clock.value=embers.material.uniforms.clock.value=t;
+    nebula.worldToLocal(eye.copy(view.camera.position));
   };
 }
 
-function planets(parent) {
-  return [[-.89,235,7],[-2.48,291,4],[1.88,217,5],[3.04,145,3],[.37,284,4],[-1.78,187,3]].map(([a,r,s],i) => {
-    const body = new THREE.Group();
-    const halo = new THREE.Mesh(new THREE.RingGeometry(s+5,s+6.2,48),new THREE.MeshBasicMaterial({
-      color:0xf7d194,transparent:true,opacity:.79,depthWrite:false,
-    }));
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(s,20,12), new THREE.MeshBasicMaterial({
-      color:0xffdc88,transparent:true,depthWrite:false,
-    }));
-    const bloom = new THREE.Mesh(new THREE.PlaneGeometry(58,58),new THREE.ShaderMaterial({
-      transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
-      vertexShader:'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:'varying vec2 p;void main(){gl_FragColor=vec4(1.,.73,.33,.45*exp(-dot(p,p)*25.));}',
-    }));
-    for (const part of [halo,ball,bloom]) { part.renderOrder = -600; body.add(part); }
-    parent.add(body);
-    return t => {
-      const angle = -a + t*(.012+i*.003);
-      body.position.set(Math.cos(angle)*r,Math.sin(angle)*r,8);
-    };
+// Gilt edges, fine lathe marks and incised divisions run around the actual
+// toroidal surface. UV.x follows the ecliptic, UV.y wraps the cross-section.
+function metal(view,cool=false,engrave=false) {
+  return new THREE.ShaderMaterial({
+    uniforms:{...view.air,tint:{value:color(cool?'#76baff':'#ffca79')},engrave:{value:+engrave}},
+    vertexShader:vertex,
+    fragmentShader:`
+      varying vec2 st; varying vec3 surface,world;
+      uniform float clock,engrave;
+      uniform vec3 tint;
+      float tick(float n){float f=st.x*n; return 1.-smoothstep(.02,.04+fwidth(f)*.84,abs(fract(f+.5)-.5));}
+      void main(){
+        vec3 n=normalize(surface),v=normalize(cameraPosition-world);
+        vec3 R=reflect(-v,n);
+        float fres=pow(1.-abs(dot(n,v)),2.);
+        float satin=.5+.5*cos(R.y*6.7+R.x*4.4);
+        float spec=pow(max(0.,dot(R,normalize(vec3(.5,.72,.44)))),10.);
+        float cut = abs(st.y-.25);
+        float line=1.-smoothstep(.005,.027,abs(cut-.113));
+        float division=max(tick(180.)*(1.-smoothstep(.04,.053,cut)),tick(36.)*(1.-smoothstep(.095,.12,cut)));
+        float sweep=pow(.5+.5*cos(st.x*12.566-clock*.87),18.);
+        vec3 alloy=tint*(.29+.50*satin+.21*n.y+.52*fres+.31*sweep)+spec*.75;
+        alloy=mix(alloy,tint*.15,engrave*(1.-smoothstep(.098,.117,cut))*.68);
+        alloy+=engrave*(line+division)*tint*.93;
+        gl_FragColor=vec4(alloy+vec3(.063,.079,.115),1.);
+      }`
   });
 }
 
-export async function observatory(view, texture) {
-  const { mobile, width:w, height:h, distance:d, sheet } = view;
-  const [ridge, leo] = await Promise.all(['ridge.webp','leo_sit.webp'].map(texture));
-  const cx = mobile ? w*.52 : 960, cy = mobile ? h*.621 : 394;
-  const size = mobile ? Math.min(w/790,h*.242/339) : 1;
-  const twinkle = heavens(view,cx,cy);
-  const system = view.place(new THREE.Group(),cx,cy,0);
-  system.scale.setScalar(size);
-  system.add(reticle(mobile));
-  const rings = [
-    orbit(system,417,1.24,.49,.66),
-    orbit(system,427,1.24,.49,.31),
-    orbit(system,332,1.05,-.91,.4),
-  ];
-  const markers = planets(system);
-  const rotate = galaxy(view,system,size);
+function armillary(view,system,size) {
+  const gold=metal(view),blued=metal(view,true),carved=metal(view,false,true);
+  function band(group,r,tube,mat) {
+    group.add(new THREE.Mesh(new THREE.TorusGeometry(r,tube,tube>4?24:10,view.mobile?178:320),mat));
+  }
+  const axes=[];
+  for(const [i,[r,tilt,az,roll,tube,rate]] of [
+    [303,.23,.09,.12,7.4,.021],[264,.54,-.56,-.37,3.4,-.043],
+    [357,1.16,.13,.51,3.5,.12],[290,-1.12,.22,-.88,2.35,-.092],
+    [228,.48,.52,1.22,1.75,.055]
+  ].entries()){
+    const axis=new THREE.Group();
+    axis.rotation.order='ZXY';
+    system.add(axis);
+    const metalBand = i%2 ? blued : gold;
+    band(axis,r,tube,i===0?carved:metalBand);
+    band(axis,r+tube+5.6,.82,metalBand);
+    if(i===0||i===2) band(axis,r-tube-6.5,.72,blued);
+    if(i===0){
+      // Instanced graduation marks cast their own silhouettes in profile.
+      const ticks=new THREE.InstancedMesh(new THREE.BoxGeometry(),gold,180);
+      const pin=new THREE.Object3D();
+      for(let j=0;j<180;j++){
+        const angle=j*Math.PI/90, major=j%15===0, len=major?15:(j%5===0?8:3.2);
+        pin.position.set((r+15+len*.5)*Math.cos(angle),(r+15+len*.5)*Math.sin(angle),0);
+        pin.rotation.z=angle;
+        pin.scale.set(len,major?2.2:1,major?3:1.2);
+        pin.updateMatrix(); ticks.setMatrixAt(j,pin.matrix);
+      }
+      axis.add(ticks);
+      for(let j=0;j<12;j++){
+        const a=j*Math.PI/6;
+        const gem=new THREE.Mesh(new THREE.OctahedronGeometry(j%3?4:7),gold);
+        gem.position.set((r+36)*Math.cos(a),(r+36)*Math.sin(a),0);
+        gem.rotation.z=a;
+        axis.add(gem);
+      }
+    }
+    const rotor=new THREE.Group();
+    axis.add(rotor);
+    const radius=[9,7,13,9,5][i];
+    const planet=new THREE.Mesh(new THREE.SphereGeometry(radius,36,24),metalBand);
+    planet.position.set(r,0,0);
+    rotor.add(planet);
+    const trail=particles(view,94,(j)=>{
+      const u=j/94,a=-Math.sign(rate)*.49*u,b=(1-u)**2;
+      return [r*Math.cos(a),r*Math.sin(a),tube+.4,(j?4.2*b+1:radius*8)*size,
+        (i%2?.26:1)*b,b*.71,(i%2?1:.39)*b];
+    },-130);
+    rotor.add(trail);
+    axes.push((t,x,y)=>{
+      axis.rotation.set(tilt+.085*Math.sin(t*.27+i)-.13*y,az+.185*x+.08*Math.cos(t*.16+i),roll+.087*Math.sin(t*.18+i));
+      rotor.rotation.z=rate*t+[2.28,5.27,.17,3.08,4.17][i];
+    });
+  }
+  return (t,x,y)=>axes.forEach(fn=>fn(t,x,y));
+}
 
-  const peaks = mobile ? h*.885 : 676;
-  const rw = mobile ? w*1.54 : 1504;
-  const rh = mobile ? h*.39 : 630;
-  const left = mobile ? -.32*rw+.165*w : (w-rw)/2;
-  const snow = 'c.rgb = mix(vec3(dot(c.rgb,vec3(.3,.59,.11))),c.rgb,.64);';
-  sheet(ridge,-w*.09,peaks-rh*.58,w*1.18,rh*.98,d*.074,{
-    opacity:.46, tint:[.38,.52,.71], flip:true, fragment:snow,
-  });
-  sheet(ridge,left,peaks-rh*.514,rw,rh,d*.127,{
-    tint:[.81,.81,.81], fragment:snow,
-  });
-  const s = mobile ? 68 : 121;
-  const pet = sheet(leo,left+rw*.35-s/2,peaks-s*.91,s,s,d*.132,{
-    tint:[.77,.83,.91],fragment:snow,
-  });
-  const baseY = pet.position.y, baseScale = pet.scale.y;
-  return (time,x,y,scroll) => {
-    twinkle(time);
-    system.rotation.y = x*.061;
-    system.rotation.x = -y*.045 + scroll*.12;
-    rings.forEach((fn,i) => fn(time*[.18,.184,-.125][i],x,y));
-    markers.forEach(fn => fn(time));
-    rotate(time,x,y);
-    const breath = .012*Math.sin(time*1.8);
-    pet.scale.y = baseScale * (1+breath);
-    pet.position.y = baseY + breath*s*.43;
+export function observatory(view) {
+  const {width:w,height:h,mobile}=view;
+  const cx=w*(mobile?.5:.694), cy=h*(mobile?.587:.46);
+  const size=mobile? Math.min(w/772,h*.000687) : Math.min(w/1440,h/870);
+  const stars=heavens(view,cx,cy);
+  const system=view.place(new THREE.Group(),cx,cy,0);
+  system.scale.setScalar(size);
+  const rings=armillary(view,system,size);
+  const spin=galaxy(view,system,size);
+  mountains(view);
+  return (t,x,y,scroll)=>{
+    stars(t);
+    system.rotation.set(-.06*y+.16*scroll,.12*x,0);
+    rings(t,x,y);
+    spin(t,x,y);
   };
 }
